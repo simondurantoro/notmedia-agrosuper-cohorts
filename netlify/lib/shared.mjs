@@ -82,6 +82,21 @@ const dist = (a, b) => {
   return Math.round(2 * R * Math.asin(Math.sqrt(h)));
 };
 
+// Consulta Overpass probando varios servidores públicos; el principal a veces rechaza o se satura.
+const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+async function overpass(query) {
+  let last = "";
+  for (const url of OVERPASS) {
+    try {
+      const r = await fetch(`${url}?data=${encodeURIComponent(query)}`, { headers: { ...UA, accept: "application/json" }, signal: AbortSignal.timeout(6000) });
+      if (r.ok) return (await r.json()).elements || [];
+      last = `${url} ${r.status}`;
+    } catch (e) { last = `${url} ${e.name}`; }
+    console.error("overpass", last);
+  }
+  throw new Error("overpass " + last);
+}
+
 // Busca la dirección (OpenStreetMap) y los supermercados cercanos. Devuelve el resultado de cobertura.
 export async function cobertura(direccion, comuna) {
   const q = encodeURIComponent(`${direccion}, ${comuna}, Chile`);
@@ -91,9 +106,7 @@ export async function cobertura(direccion, comuna) {
   if (!hit) return { estado: "sin_direccion", disponible: false, at: Date.now() };
   const p = { lat: Number(hit.lat), lon: Number(hit.lon) };
   const query = `[out:json][timeout:8];(node["shop"="supermarket"](around:${RADIO_24H * 2},${p.lat},${p.lon});way["shop"="supermarket"](around:${RADIO_24H * 2},${p.lat},${p.lon}););out center tags 40;`;
-  const o = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", headers: { ...UA, "content-type": "application/x-www-form-urlencoded" }, body: "data=" + encodeURIComponent(query) });
-  if (!o.ok) throw new Error("overpass " + o.status);
-  const { elements = [] } = await o.json();
+  const elements = await overpass(query);
   const sup = elements
     .map((e) => {
       const c = e.center || { lat: e.lat, lon: e.lon };
@@ -109,6 +122,7 @@ export async function cobertura(direccion, comuna) {
     mas_cercano: sup[0] || null,
     en_radio: cerca.length,
     cadenas: [...new Set(cerca.map((x) => x.cadena).filter(Boolean))],
+    cercanos: sup.slice(0, 3),
     lugar: hit.display_name?.split(",").slice(0, 3).join(",") || "",
     at: Date.now(),
   };
