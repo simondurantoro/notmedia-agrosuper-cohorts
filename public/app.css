@@ -1,4 +1,4 @@
-:root{--bg:#F4F6F9;--card:#FFFFFF;--ink:#0F2440;--body:#3E4C5E;--muted:#5B6878;--line:#DDE3EC;--soft:#FBE5E6;--acc:#D52B32;--accink:#B4232A;--forest:#0B3B6E;--sp:#F2A900;--sc:#C8102E;--lc:#7A3E1D;--so:#00843D}
+:root{--bg:#F4F6F9;--card:#FFFFFF;--ink:#0F2440;--body:#3E4C5E;--muted:#5B6878;--line:#DDE3EC;--soft:#FDEBD6;--acc:#F28C00;--accink:#A85400;--forest:#0B3B6E;--sp:#F2A900;--sc:#C8102E;--lc:#7A3E1D;--so:#00843D}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
@@ -20,7 +20,7 @@ button{cursor:pointer}
 label{display:block;font-size:14px;font-weight:600;color:var(--body);margin:14px 0 6px}
 input,textarea{width:100%;padding:13px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 /* Sobre fondos azules, los acentos van en rojo claro para mantener contraste */
-.hero .eyebrow,.detail .eyebrow,.guide small,.top .eyebrow,.rec .eyebrow{color:#FFB3B6!important}
+.hero .eyebrow,.detail .eyebrow,.guide small,.top .eyebrow,.rec .eyebrow{color:#FFC37A!important}
 .brand i{background:var(--acc);border-radius:50%}
 .brand small{font-family:Inter,Arial,sans-serif;font-weight:500;font-size:13px;color:#C9D7EA;margin-left:4px}
 .bdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}

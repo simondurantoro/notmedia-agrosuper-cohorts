@@ -32,19 +32,19 @@
 .mic i{display:block;width:24px;height:24px;border-radius:12px;background:#F4F6F9}
 .mic.on i{border-radius:5px}
 .mic.on{animation:pulse 1.4s ease-in-out infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(213,43,50,.25)}}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(242,140,0,.3)}}
 .live{font-size:14px;color:#C9D7EA;text-align:center;margin:0}
 .guide{width:100%;background:#16508F;border-radius:16px;padding:16px 18px;text-align:center}
-.guide small{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;color:#D52B32;margin-bottom:6px}
+.guide small{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;color:#F28C00;margin-bottom:6px}
 .guide b{display:block;font-family:'Space Grotesk',Arial,sans-serif;font-size:21px;line-height:1.2;color:#F4F6F9}
 .guide b.in{animation:gin .5s ease-out}
 @keyframes gin{from{opacity:0;transform:translateY(8px)}}
-.dots{display:flex;gap:5px;justify-content:center;margin-top:10px}.dots i{width:6px;height:6px;border-radius:3px;background:#2E5D93}.dots i.on{background:#D52B32}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:10px}.dots i{width:6px;height:6px;border-radius:3px;background:#2E5D93}.dots i.on{background:#F28C00}
 audio{width:100%}
 .msg{font-size:14px;color:var(--accink);text-align:center;min-height:20px;margin:0}
 .card{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .num{width:36px;height:36px;flex:none;border-radius:18px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accink)}
-.num.hot{background:var(--acc);color:#FFFFFF}
+.num.hot{background:var(--acc);color:#0B3B6E}
 </style>
 </head>
 <body>
@@ -92,7 +92,7 @@ function start(){
  document.getElementById('nuevo').onclick=()=>{id=newId();r=blank();blob=null;secs=0;transcript='';keep();step=0;msg='';render()};
 }
 function end(){
- scr.innerHTML=`<div class="hero" style="background:var(--acc)"><p class="eyebrow" style="color:#FFFFFF">7 DE 7 RESPONDIDAS</p><h1 style="font-size:32px;color:#FFFFFF">¡Listo${r.nombre?', '+esc(r.nombre.split(' ')[0]):''}! Ya eres parte de la comunidad</h1></div>
+ scr.innerHTML=`<div class="hero" style="background:var(--acc)"><p class="eyebrow" style="color:#0B3B6E!important">7 DE 7 RESPONDIDAS</p><h1 style="font-size:32px;color:#0B3B6E">¡Listo${r.nombre?', '+esc(r.nombre.split(' ')[0]):''}! Ya eres parte de la comunidad</h1></div>
  <div class="pad" style="display:flex;flex-direction:column;gap:12px"><div class="card"><div><b>Tu kit Agrosuper va en camino</b><div class="note">Te avisaremos cuando salga.</div></div></div>
  <div style="background:var(--forest);color:#F4F6F9;border-radius:18px;padding:18px"><p class="eyebrow">LO QUE VIENE</p><p style="margin:6px 0 0">Te avisaremos cuando haya una campaña para ti. Aceptas, compras el producto cerca de tu casa, creas y subes tu publicación.</p></div></div>
  <div class="grow"></div><div class="foot"><button class="btn" id="home">Volver al inicio</button></div>`;
