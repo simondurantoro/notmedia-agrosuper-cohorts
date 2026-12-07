@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dashboard de cohorts · NotMedia</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css">
+<style>
+.dash{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1376px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.dh{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+.dh h1{font-size:34px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.k p{margin:0;font-size:14px;color:var(--muted)}
+.k strong{display:block;font-family:'Space Grotesk',Arial,sans-serif;font-size:clamp(28px,4vw,36px);margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px;flex:1 1 360px}
+.panel h2{font-size:20px}
+.fr{display:flex;align-items:center;gap:10px;font-size:13px}
+.fr span:first-child{width:150px;flex:none;color:var(--body)}
+.fr .t{flex:1;height:12px;border-radius:6px;background:var(--line)}
+.fr .t b{display:block;height:12px;border-radius:6px;background:var(--forest)}
+.fr .t b.hot{background:var(--acc)}
+.fr span:last-child{width:44px;text-align:right;font-weight:600}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;letter-spacing:.05em;color:var(--muted);border-bottom:2px solid var(--ink);padding:10px}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.sel td{background:var(--soft)}
+.sm{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:600;font-size:14px;white-space:nowrap}
+.detail{background:var(--forest);color:#F7F4EC;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.detail h2{font-size:22px}
+.detail p{margin:0;color:#C9D6CE}
+.detail blockquote{margin:0;font-style:italic;color:#F7F4EC;max-height:240px;overflow:auto;white-space:pre-wrap}
+.detail .chip{background:#F3E3D3;color:#17322A}
+.detail .chip.hot{background:var(--acc);color:#1A1410}
+.detail .sm{border-color:#F7F4EC;color:#F7F4EC}
+.ck{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.ck div{background:#21423A;border-radius:12px;padding:12px 14px}
+.ck small{display:block;color:#C9D6CE;font-size:13px}
+.login{max-width:420px;margin:12vh auto;padding:0 16px;display:flex;flex-direction:column;gap:12px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted)}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><i></i>NotMedia × Agrosuper · equipo</div><a href="/">Ver la encuesta</a></header>
+<form class="login" id="login" hidden><h1 style="font-size:30px">Dashboard del equipo</h1><label for="key">Clave de acceso</label><input id="key" type="password" autocomplete="current-password"><button class="btn">Entrar</button><p class="msg note" id="lmsg"></p></form>
+<main class="dash" id="dash" hidden>
+<div class="dh"><div><p class="eyebrow" style="color:var(--accink)">MOTOR 01 · LLENAR</p><h1>Llenado de cohorts</h1></div><div style="display:flex;gap:10px;align-items:center"><p class="note" id="st" style="margin:0"></p><button class="sm" id="reload">Actualizar</button></div></div>
+<div class="kpis" id="kpis"></div>
+<div class="row">
+<section class="panel"><h2>Hasta qué pregunta llegan</h2><p class="note" style="margin:0">Con las dos primeras ya se puede asignar un cohort. Llegar a la 7 indica interés alto.</p><div id="funnel" style="display:flex;flex-direction:column;gap:8px"></div></section>
+<section class="panel" style="flex:2 1 520px"><h2>Respuestas</h2><div class="scroll"><table class="stack"><thead><tr><th>Creador</th><th>Comuna</th><th>Respondió</th><th>Cohort sugerido</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</div>
+<section class="detail" id="det"><h2>Selecciona una respuesta</h2><p>Aquí escuchas el audio, lees la transcripción y ves los cohorts que sugiere la IA.</p></section>
+<p class="note">Cohorts de ejemplo; los define Agrosuper. La audiencia de cada cuenta se cruza aparte con HypeAuditor.</p>
+</main>
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const NAMES=['Cuenta y dirección','Audio','Con quién vive','Dónde compra','Marcas','Cocinar para otros','Qué quiere crear'];
+const BRANDS=['Super Pollo','Super Cerdo','La Crianza','Sopraval'];
+let key='';try{key=sessionStorage.getItem('dk')||''}catch(e){}
+let items=[],sel=null,busy={},audioUrl={};
+const $=id=>document.getElementById(id);
+
+async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{...(opts.headers||{}),'x-dash-key':key,'content-type':'application/json'}});if(r.status===401)throw new Error('401');return r}
+async function load(){
+ $('st').textContent='Cargando…';
+ try{const r=await api('/api/list');const j=await r.json();items=j.items||[];$('st').textContent=items.length+' respuestas';show(true);render()}
+ catch(e){if(e.message==='401'){show(false);$('lmsg').textContent=key?'Clave incorrecta.':''}else $('st').textContent='No se pudieron cargar los datos.'}
+}
+function show(ok){$('login').hidden=ok;$('dash').hidden=!ok}
+$('login').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();try{sessionStorage.setItem('dk',key)}catch(e){}load()};
+$('reload').onclick=load;
+
+function render(){
+ const n=items.length,full=items.filter(x=>x.d.completo).length,part=items.filter(x=>!x.d.completo&&x.d.paso>=2).length,an=items.filter(x=>x.a).length;
+ $('kpis').innerHTML=[['Inscritos',n],['Respondieron las 7',full],['Parciales para seguimiento',part],['Analizados con IA',an]].map(k=>`<div class="k"><p>${k[0]}</p><strong>${k[1]}</strong></div>`).join('');
+ $('funnel').innerHTML=NAMES.map((nm,i)=>{const c=items.filter(x=>(x.d.paso||0)>=i+1).length,p=n?Math.round(c/n*100):0;return`<div class="fr"><span>${i+1} · ${nm}</span><span class="t"><b class="${i<2?'hot':''}" style="width:${p}%"></b></span><span>${p}%</span></div>`}).join('');
+ const rows=[...items].sort((a,b)=>(b.d.actualizado||0)-(a.d.actualizado||0));
+ $('rows').innerHTML=rows.length?rows.map(x=>{const top=x.a?.cohorts?.[0];return`<tr class="${sel===x.id?'sel':''}"><td><b>${esc(x.d.nombre||'Sin nombre')}</b><br><span class="note">${esc(x.d.cuenta)}</span></td><td>${esc(x.d.comuna)}</td><td>${x.d.paso||0} de 7</td><td>${top?esc(top.nombre)+' · '+esc(top.puntaje):'<span class="note">Sin analizar</span>'}</td><td><button class="sm" data-id="${esc(x.id)}">Ver</button></td></tr>`}).join(''):`<tr><td colspan="5" class="note">Aún no hay respuestas. Abre la encuesta y responde.</td></tr>`;
+ document.querySelectorAll('#rows .sm').forEach(b=>b.onclick=()=>{sel=b.dataset.id;render()});
+ det();
+}
+async function det(){
+ const x=items.find(y=>y.id===sel);if(!x)return;const d=x.d,a=x.a;
+ $('det').innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center"><h2>${esc(d.nombre||'Sin nombre')} · ${esc(d.comuna)}</h2>
+ <button class="sm" id="an" ${busy[x.id]||!d.audio_texto?'disabled':''}>${busy[x.id]?'Analizando…':a?'Volver a analizar':'Analizar con IA'}</button></div>
+ <p>${esc(d.cuenta)} · ${esc(d.direccion)} · ${d.paso||0} de 7 respondidas${d.audio_seg?' · audio '+fmt(d.audio_seg):''}</p>
+ ${d.audio_texto?`<audio controls id="au" style="width:100%"></audio>`:''}
+ <p class="eyebrow">LO QUE CONTÓ</p><blockquote>${esc(d.audio_texto||'Todavía no envía el audio.')}</blockquote>
+ <div class="chips">${['vive','compras','marcas','otros','crear'].flatMap(k=>d[k]||[]).map(o=>`<span class="chip">${esc(o)}</span>`).join('')}</div>
+ ${a?`<p class="eyebrow">LO QUE EXTRAE LA IA</p><p>${esc(a.resumen)}</p>
+ <div class="chips">${(a.etiquetas||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}${(a.marcas_espontaneas||[]).map(t=>`<span class="chip hot">Menciona ${esc(t)} sin que se lo pregunten</span>`).join('')}</div>
+ <div class="ck">${(a.cohorts||[]).slice(0,3).map((c,i)=>`<div><small>${i?'Cohort alternativo':'Cohort principal'}</small><b>${esc(c.nombre)} · ${esc(c.puntaje)}</b><small>${esc(c.razon)}</small></div>`).join('')}
+ <div><small>Afinidad con marcas Agrosuper</small><b>${BRANDS.map(b=>esc(b)+' '+esc(a.afinidad?.[b]??'–')).join(' · ')}</b></div>
+ <div><small>Calidad del relato</small><b>${esc(a.calidad_relato)} de 100</b><small>${esc(a.siguiente_paso)}</small></div></div>`
+ :`<p>${d.audio_texto?'Toca «Analizar con IA» para asignar cohorts.':'Necesita el audio para analizar.'}</p>`}
+ <p class="note" id="anMsg" style="color:#C9D6CE"></p>`;
+ const b=$('an');if(b)b.onclick=()=>analyze(x.id);
+ const au=$('au');
+ if(au){if(!audioUrl[x.id]){try{const r=await api('/api/list?audio='+encodeURIComponent(x.id));if(r.ok)audioUrl[x.id]=URL.createObjectURL(await r.blob())}catch(e){}}if(audioUrl[x.id]&&$('au'))$('au').src=audioUrl[x.id]}
+}
+async function analyze(id){
+ if(busy[id])return;busy[id]=true;det();
+ try{const r=await api('/api/analyze',{method:'POST',body:JSON.stringify({id})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Error');const it=items.find(y=>y.id===id);if(it)it.a=j.analisis}
+ catch(e){busy[id]=false;det();const m=$('anMsg');if(m)m.textContent='No se pudo analizar: '+e.message;return}
+ busy[id]=false;render();
+}
+key?load():show(false);
+}
+</script>
+</body>
+</html>

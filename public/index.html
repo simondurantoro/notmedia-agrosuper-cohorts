@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comunidad de creadores · NotMedia × Agrosuper</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css">
+<style>
+.wrap{padding:clamp(20px,4vw,48px) 16px;display:flex;justify-content:center}
+.phone{width:100%;max-width:420px;background:#111A17;border-radius:54px;padding:12px}
+.screen{background:var(--bg);border-radius:44px;min-height:780px;display:flex;flex-direction:column;overflow:hidden}
+@media(max-width:600px){.wrap{padding:0}.phone{max-width:none;border-radius:0;padding:0;background:none}.screen{border-radius:0;min-height:100vh}}
+.pad{padding:28px 26px}
+.hero{background:var(--forest);color:#F7F4EC;padding:56px 26px 28px;display:flex;flex-direction:column;gap:12px}
+.hero p{margin:0;color:#C9D6CE}
+.prog{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--muted);font-weight:600}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px}
+.bar b{display:block;height:6px;border-radius:3px;background:var(--acc);transition:width .3s}
+.q{font-size:27px;margin:20px 0 8px}
+.hint{margin:0 0 16px;color:var(--muted);font-size:15px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;justify-content:space-between;align-items:center;min-height:50px;width:100%;text-align:left;padding:12px 18px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:500}
+.opt[aria-pressed=true]{border-color:var(--acc);background:var(--soft)}
+.opt[aria-pressed=true]::after{content:"Elegido";font-size:13px;font-weight:600;color:var(--accink)}
+.grow{flex:1}
+.foot{padding:16px 26px 30px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.rec{margin-top:16px;background:var(--forest);border-radius:24px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:12px;color:#F7F4EC}
+.time{font-family:'Space Grotesk',Arial,sans-serif;font-size:36px;font-weight:700}
+.time span{font-size:18px;color:#9FB3AA;font-weight:500}
+.mic{width:84px;height:84px;border-radius:42px;border:6px solid #F7F4EC;background:var(--acc);display:flex;align-items:center;justify-content:center}
+.mic i{display:block;width:24px;height:24px;border-radius:12px;background:#F7F4EC}
+.mic.on i{border-radius:5px}
+.mic.on{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(232,116,59,.25)}}
+.live{font-size:14px;color:#C9D6CE;text-align:center;margin:0}
+audio{width:100%}
+.msg{font-size:14px;color:var(--accink);text-align:center;min-height:20px;margin:0}
+.card{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.num{width:36px;height:36px;flex:none;border-radius:18px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accink)}
+.num.hot{background:var(--acc);color:#1A1410}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><i></i>NotMedia × Agrosuper</div><a href="dashboard.html">Dashboard del equipo</a></header>
+<main class="wrap"><div class="phone"><div class="screen" id="scr"></div></div></main>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const Q=[
+ {k:'datos',t:'Tu cuenta y tu dirección',h:'Con tu dirección sabemos qué productos tienes cerca. Revisamos las estadísticas públicas de tu cuenta.'},
+ {k:'audio',t:'¿Cómo se vive la comida en tu casa?',h:'Cuéntanos con tu voz un día normal y un día especial: qué se cocina, quiénes comen juntos y dónde compran.'},
+ {k:'vive',t:'¿Con quién vives?',o:['Solo o sola','En pareja','Con hijos menores de 12','Con hijos adolescentes','Con mis padres','Con amigos']},
+ {k:'compras',t:'¿Dónde haces las compras de la semana?',o:['Líder','Jumbo','Santa Isabel','Unimarc','Tottus','Feria o carnicería','Almacén de barrio','Otro lugar']},
+ {k:'marcas',t:'¿Qué marcas de pollo, cerdo o cecinas compras?',o:['Super Pollo','Super Cerdo','La Crianza','Sopraval','Ariztía','PF','San Jorge','No me fijo en la marca']},
+ {k:'otros',t:'¿Cuándo cocinas para otros?',o:['Asados','Cumpleaños','Almuerzo del domingo','Picoteo con amigos','Once','Casi nunca']},
+ {k:'crear',t:'¿Qué te gustaría crear con nosotros?',o:['Recetas paso a paso','Rutinas del día a día','Desafíos y tendencias','Reseñas de productos','Contenido en familia']}];
+const MIN=60,MAX=120,scr=document.getElementById('scr');
+const blank=()=>({nombre:'',cuenta:'',direccion:'',comuna:'',vive:[],compras:[],marcas:[],otros:[],crear:[],paso:0,completo:false,audio_ok:false});
+const newId=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10)).toLowerCase();
+let id,r;
+try{id=localStorage.getItem('cid');r=JSON.parse(localStorage.getItem('cdata')||'null')}catch(e){}
+if(!id){id=newId()}
+r={...blank(),...(r||{})};
+let step=-1,rec=null,chunks=[],blob=null,secs=0,timer=null,busy=false,msg='',transcript='';
+const keep=()=>{try{localStorage.setItem('cid',id);localStorage.setItem('cdata',JSON.stringify(r))}catch(e){}};
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+
+async function post(url,body){const res=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const j=await res.json().catch(()=>({}));if(!res.ok)throw new Error(j.error||'Error');return j}
+async function save(){const {audio_ok,...data}=r;await post('/api/save',{id,data});keep()}
+
+function start(){
+ scr.innerHTML=`<div class="hero"><p class="eyebrow">NOTMEDIA × AGROSUPER</p><h1 style="font-size:32px">Crea contenido con las marcas que ya están en tu mesa</h1><p>Responde 7 preguntas en unos 4 minutos y te enviamos un kit de productos Agrosuper.</p></div>
+ <div class="pad" style="display:flex;flex-direction:column;gap:10px"><p class="eyebrow" style="color:var(--muted)">CÓMO FUNCIONA</p>
+ <div class="card"><span class="num">1</span><div><b>Tu cuenta y tu dirección</b><div class="note">30 segundos</div></div></div>
+ <div class="card"><span class="num hot">2</span><div><b>Un audio contándonos de tu casa</b><div class="note">1 a 2 minutos, con tu voz</div></div></div>
+ <div class="card"><span class="num">3</span><div><b>Cinco preguntas rápidas</b><div class="note">Solo tocar opciones</div></div></div>
+ <p class="msg">${r.paso>0&&!r.completo?`Tienes ${r.paso} de 7 respuestas guardadas. Puedes seguir donde quedaste.`:esc(msg)}</p></div>
+ <div class="grow"></div>
+ <div class="foot"><button class="btn" id="go">${r.paso>0&&!r.completo?'Seguir':'Empezar'}</button>
+ <button class="link" id="nuevo">Empezar como otro creador</button>
+ <p class="note" style="text-align:center;margin:0">Al inscribirte aceptas el contrato marco de colaboración.</p></div>`;
+ document.getElementById('go').onclick=()=>{step=r.completo?0:Math.min(r.paso,6);msg='';render()};
+ document.getElementById('nuevo').onclick=()=>{id=newId();r=blank();blob=null;secs=0;transcript='';keep();step=0;msg='';render()};
+}
+function end(){
+ scr.innerHTML=`<div class="hero" style="background:var(--acc)"><p class="eyebrow" style="color:#1A1410">7 DE 7 RESPONDIDAS</p><h1 style="font-size:32px;color:#1A1410">¡Listo${r.nombre?', '+esc(r.nombre.split(' ')[0]):''}! Ya eres parte de la comunidad</h1></div>
+ <div class="pad" style="display:flex;flex-direction:column;gap:12px"><div class="card"><div><b>Tu kit Agrosuper va en camino</b><div class="note">Te avisaremos cuando salga.</div></div></div>
+ <div style="background:var(--forest);color:#F7F4EC;border-radius:18px;padding:18px"><p class="eyebrow">LO QUE VIENE</p><p style="margin:6px 0 0">Te avisaremos cuando haya una campaña para ti. Aceptas, compras el producto cerca de tu casa, creas y subes tu publicación.</p></div></div>
+ <div class="grow"></div><div class="foot"><button class="btn" id="home">Volver al inicio</button></div>`;
+ document.getElementById('home').onclick=()=>{step=-1;start()};
+}
+function canNext(){const q=Q[step];if(q.k==='datos')return['nombre','cuenta','direccion','comuna'].every(k=>r[k].trim());if(q.k==='audio')return r.audio_ok&&!busy;return r[q.k].length>0}
+function refresh(){const b=document.getElementById('next');if(b)b.disabled=!canNext()||busy}
+function render(){
+ if(step<0)return start();if(step>6)return end();
+ const q=Q[step];let body='';
+ if(q.k==='datos')body=[['nombre','Tu nombre','name'],['cuenta','Tu cuenta principal (Instagram o TikTok)','off'],['direccion','Dirección','street-address'],['comuna','Comuna','address-level2']].map(([k,l,a])=>`<label for="f_${k}">${l}</label><input id="f_${k}" data-k="${k}" value="${esc(r[k])}" autocomplete="${a}">`).join('');
+ else if(q.k==='audio'){
+  const recording=rec&&rec.state==='recording';
+  body=`<div class="chips"><span class="chip">Entre 1 y 2 minutos</span><span class="chip">No hay respuestas correctas</span></div>
+  <div class="rec"><div class="time"><b id="tm">${fmt(secs)}</b> <span>/ 2:00</span></div>
+  <p class="live">${recording?'Grabando… habla con naturalidad':r.audio_ok?'Audio recibido':blob?(secs<MIN?'Muy corto: graba al menos 1 minuto':'Escúchalo y envíalo'):'Toca para empezar a grabar'}</p>
+  <button class="mic ${recording?'on':''}" id="mic" aria-label="${recording?'Detener grabación':'Empezar a grabar'}" ${busy||r.audio_ok?'disabled':''}><i></i></button></div>
+  ${blob?`<audio controls src="${URL.createObjectURL(blob)}" style="margin-top:14px"></audio>`:''}
+  ${blob&&!r.audio_ok&&!recording?`<div style="display:flex;gap:10px;margin-top:12px"><button class="link" id="redo" style="flex:1">Volver a grabar</button><button class="btn" id="send" style="flex:1" ${secs<MIN||busy?'disabled':''}>${busy?'Enviando…':'Enviar audio'}</button></div>`:''}
+  ${r.audio_ok?`<p class="note" style="margin-top:12px">Lo que entendimos: ${esc(transcript||'audio recibido')}</p><button class="link" id="redo">Grabar de nuevo</button>`:''}`;
+ }else body=`<div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}" aria-pressed="${r[q.k].includes(o)}">${esc(o)}</button>`).join('')}</div><p class="hint" style="margin-top:12px">Puedes elegir más de una opción.</p>`;
+ scr.innerHTML=`<div class="pad" style="padding-top:36px"><div class="prog"><button class="link" id="back" style="padding:0">Volver</button><span>Pregunta ${step+1} de 7</span></div>
+ <div class="bar"><b style="width:${Math.round((step+1)/7*100)}%"></b></div>
+ ${q.k==='audio'?'<p class="eyebrow" style="margin-top:20px;color:var(--accink)">CUÉNTANOS CON TU VOZ</p>':''}
+ <h1 class="q">${esc(q.t)}</h1>${q.h?`<p class="hint">${esc(q.h)}</p>`:''}${body}</div>
+ <div class="grow"></div>
+ <div class="foot"><p class="msg" id="msg">${esc(msg)}</p><button class="btn" id="next">${step===6?'Terminar':'Siguiente'}</button><button class="link" id="later">Guardar y seguir después</button></div>`;
+ refresh();
+ scr.querySelectorAll('input[data-k]').forEach(i=>i.oninput=()=>{r[i.dataset.k]=i.value;refresh()});
+ scr.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=q.o[+b.dataset.i],a=r[q.k],x=a.indexOf(o);x<0?a.push(o):a.splice(x,1);b.setAttribute('aria-pressed',x<0);refresh()});
+ const mic=document.getElementById('mic');if(mic)mic.onclick=toggle;
+ const redo=document.getElementById('redo');if(redo)redo.onclick=()=>{blob=null;secs=0;r.audio_ok=false;transcript='';msg='';render()};
+ const send=document.getElementById('send');if(send)send.onclick=sendAudio;
+ document.getElementById('back').onclick=()=>{stopRec();step--;msg='';render()};
+ document.getElementById('next').onclick=()=>advance(false);
+ document.getElementById('later').onclick=()=>advance(true);
+}
+async function advance(later){
+ if(busy)return;stopRec();
+ const ok=canNext();if(!ok&&!later)return;
+ r.paso=Math.max(r.paso,ok?step+1:step);if(step===6&&ok&&!later)r.completo=true;
+ busy=true;refresh();
+ try{await save();busy=false;if(later){msg='Guardado. Puedes seguir cuando quieras.';step=-1;start()}else{step++;msg='';render()}}
+ catch(e){busy=false;msg='No pudimos guardar. Revisa tu conexión e intenta de nuevo.';render()}
+}
+async function toggle(){
+ if(rec&&rec.state==='recording'){stopRec();return}
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){msg='Tu navegador no permite grabar audio. Prueba con Chrome o Safari actualizados.';return render()}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const types=['audio/webm;codecs=opus','audio/mp4','audio/webm'];const mime=types.find(t=>MediaRecorder.isTypeSupported(t))||'';
+  rec=new MediaRecorder(stream,mime?{mimeType:mime}:{});chunks=[];secs=0;blob=null;msg='';
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());clearInterval(timer);blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});render()};
+  rec.start(1000);
+  timer=setInterval(()=>{secs++;const t=document.getElementById('tm');if(t)t.textContent=fmt(secs);if(secs>=MAX)stopRec()},1000);
+  render();
+ }catch(e){msg='No tenemos permiso para usar el micrófono. Actívalo en tu navegador y vuelve a intentar.';render()}
+}
+function stopRec(){if(rec&&rec.state==='recording')rec.stop()}
+async function sendAudio(){
+ if(!blob||secs<MIN||busy)return;busy=true;msg='Enviando y transcribiendo tu audio…';render();
+ try{
+  const b64=await new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=ko;fr.readAsDataURL(blob)});
+  await save();
+  const j=await post('/api/audio',{id,audio:b64,mime:blob.type,seconds:secs});
+  transcript=j.texto||'';r.audio_ok=true;r.paso=Math.max(r.paso,2);keep();busy=false;msg='¡Gracias! Recibimos tu audio.';render();
+ }catch(e){busy=false;msg='No pudimos enviar el audio: '+e.message+'. Intenta de nuevo.';render()}
+}
+start();
+}
+</script>
+</body>
+</html>
