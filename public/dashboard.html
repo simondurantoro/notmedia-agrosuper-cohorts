@@ -137,7 +137,7 @@ $('login').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();try{session
 $('reload').onclick=load;
 async function seed(action){const b=$(action==='crear'?'seed':'unseed');b.disabled=true;
  try{if(action==='borrar'){$('st').textContent='Borrando ejemplos…';const r=await api('/api/seed',{method:'POST',body:JSON.stringify({action})});if(!r.ok)throw 0}
- else{let i=0;for(const c of cohorts){i++;$('st').textContent=`Creando ejemplos ${i} de ${cohorts.length}…`;const n=Math.round((META[c[0]]||20)*3*(0.3+Math.random()*0.95));const r=await api('/api/seed',{method:'POST',body:JSON.stringify({action:'crear',cohort:c[0],n})});if(!r.ok)throw 0}}}
+ else{let i=0;for(const c of cohorts){i++;$('st').textContent=`Creando ejemplos ${i} de ${cohorts.length}…`;const n=Math.round((META[c[0]]||20)*3*(0.7+Math.random()*0.6));const r=await api('/api/seed',{method:'POST',body:JSON.stringify({action:'crear',cohort:c[0],n})});if(!r.ok)throw 0}}}
  catch(e){$('st').textContent='No se pudo completar.'}b.disabled=false;load()}
 $('seed').onclick=()=>seed('crear');$('unseed').onclick=()=>seed('borrar');
 
