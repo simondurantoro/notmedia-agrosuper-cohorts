@@ -28,7 +28,7 @@ Temas de los que habla en redes: ${list(d.temas)}
 Quiere crear: ${list(d.crear)}
 </datos_creador>
 
-Responde SOLO un objeto JSON, en español, con esta forma:
+Responde SOLO un objeto JSON válido, sin texto antes ni después y sin bloques de código, en español y breve, con esta forma:
 {"resumen":"2 frases sobre su hogar y su relación con la comida","etiquetas":["4 a 6 rasgos cortos de etapa de vida, rutinas y ocasiones"],"estilo_de_vida":["3 a 5 rasgos: qué hace, qué le gusta, dónde se mueve"],"temas_contenido":["temas de los que habla o podría hablar en redes"],"marcas_espontaneas":["marcas de pollo, cerdo o cecinas que nombra en el relato sin que se le pregunte; vacío si ninguna"],"cohorts":[{"nombre":"uno de la lista","puntaje":0,"razon":"una frase"}],"afinidad":{"Super Pollo":0,"Super Cerdo":0,"La Crianza":0,"Sopraval":0},"marcas_recomendadas":[{"marca":"una marca Agrosuper","razon":"una frase: por qué esa marca para este perfil"}],"calidad_relato":0,"siguiente_paso":"una frase: activar, esperar o hacer seguimiento"}
 Puntajes de 0 a 100. Incluye los 3 mejores cohorts, de mayor a menor, usando el nombre exacto de la lista. En marcas_recomendadas pon 1 o 2 marcas, cruzando los cohorts con su afinidad y lo que compra.`;
 
@@ -41,7 +41,7 @@ Puntajes de 0 a 100. Incluye los 3 mejores cohorts, de mayor a menor, usando el 
     },
     body: JSON.stringify({
       model: process.env.ANTHROPIC_MODEL || "claude-haiku-5-5",
-      max_tokens: 1200,
+      max_tokens: 4000,
       messages: [{ role: "user", content: prompt }],
     }),
   });
@@ -53,7 +53,10 @@ Puntajes de 0 a 100. Incluye los 3 mejores cohorts, de mayor a menor, usando el 
   const text = (out.content || []).map((c) => c.text || "").join("");
   let res;
   try { res = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)); }
-  catch { return json({ error: "Respuesta no válida de la IA" }, 502); }
+  catch {
+    console.error("analisis no json", out.stop_reason, text.slice(0, 2000));
+    return json({ error: out.stop_reason === "max_tokens" ? "La respuesta de la IA quedó cortada" : "Respuesta no válida de la IA" }, 502);
+  }
 
   const ana = { ...res, at: Date.now() };
   await s.setJSON(`ana/${id}`, ana);
