@@ -22,3 +22,32 @@ export const COHORTS = [
   ["Celebraciones en familia", "Cumpleaños, fiestas y fechas especiales"],
 ];
 export const BRANDS = ["Super Pollo", "Super Cerdo", "La Crianza", "Sopraval"];
+
+const EXT = { "audio/webm": "webm", "audio/mp4": "mp4", "audio/x-m4a": "m4a", "audio/mpeg": "mp3", "audio/ogg": "ogg", "audio/wav": "wav" };
+
+// Transcribe un audio guardado y actualiza la respuesta. Devuelve el texto o lanza un error.
+export async function transcribe(s, id) {
+  const res = await s.getWithMetadata(`audio/${id}`, { type: "arrayBuffer" });
+  if (!res) throw new Error("Sin audio");
+  const type = res.metadata?.type || "audio/webm";
+  const form = new FormData();
+  form.append("file", new Blob([res.data], { type }), `relato.${EXT[type] || "webm"}`);
+  form.append("model", process.env.OPENAI_TRANSCRIBE_MODEL || "gpt-4o-mini-transcribe");
+  form.append("language", "es");
+  const r = await fetch("https://api.openai.com/v1/audio/transcriptions", {
+    method: "POST",
+    headers: { authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+    body: form,
+  });
+  if (!r.ok) {
+    const detail = await r.text();
+    console.error("transcripcion", r.status, detail);
+    const prev = (await s.get(`resp/${id}`, { type: "json" })) || {};
+    await s.setJSON(`resp/${id}`, { ...prev, transcripcion: "error" });
+    throw new Error(r.status === 429 ? "Sin crédito en OpenAI" : "No se pudo transcribir");
+  }
+  const { text = "" } = await r.json();
+  const prev = (await s.get(`resp/${id}`, { type: "json" })) || {};
+  await s.setJSON(`resp/${id}`, { ...prev, audio_texto: text.slice(0, 8000), transcripcion: "ok" });
+  return text;
+}

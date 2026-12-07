@@ -34,6 +34,12 @@
 .mic.on{animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 12px rgba(232,116,59,.25)}}
 .live{font-size:14px;color:#C9D6CE;text-align:center;margin:0}
+.guide{width:100%;background:#21423A;border-radius:16px;padding:16px 18px;text-align:center}
+.guide small{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;color:#E8743B;margin-bottom:6px}
+.guide b{display:block;font-family:'Space Grotesk',Arial,sans-serif;font-size:21px;line-height:1.2;color:#F7F4EC}
+.guide b.in{animation:gin .5s ease-out}
+@keyframes gin{from{opacity:0;transform:translateY(8px)}}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:10px}.dots i{width:6px;height:6px;border-radius:3px;background:#3E5E54}.dots i.on{background:#E8743B}
 audio{width:100%}
 .msg{font-size:14px;color:var(--accink);text-align:center;min-height:20px;margin:0}
 .card{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
@@ -55,7 +61,9 @@ const Q=[
  {k:'marcas',t:'¿Qué marcas de pollo, cerdo o cecinas compras?',o:['Super Pollo','Super Cerdo','La Crianza','Sopraval','Ariztía','PF','San Jorge','No me fijo en la marca']},
  {k:'otros',t:'¿Cuándo cocinas para otros?',o:['Asados','Cumpleaños','Almuerzo del domingo','Picoteo con amigos','Once','Casi nunca']},
  {k:'crear',t:'¿Qué te gustaría crear con nosotros?',o:['Recetas paso a paso','Rutinas del día a día','Desafíos y tendencias','Reseñas de productos','Contenido en familia']}];
-const MIN=60,MAX=120,scr=document.getElementById('scr');
+const MIN=3,MAX=120,STEP=15,scr=document.getElementById('scr');
+const GUIDE=['¿Con quién comes durante la semana?','Cuéntanos cómo es tu almuerzo','¿Y la comida de la noche? ¿Qué se come?','¿Quién cocina en tu casa?','¿Comen juntos o cada uno a su hora?','¿Qué se cocina cuando hay algo especial?','¿Dónde compran y qué traen siempre?','¿Hay alguna marca que nunca falte en tu casa?'];
+const gi=()=>Math.floor(secs/STEP)%GUIDE.length;
 const blank=()=>({nombre:'',cuenta:'',direccion:'',comuna:'',vive:[],compras:[],marcas:[],otros:[],crear:[],paso:0,completo:false,audio_ok:false});
 const newId=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10)).toLowerCase();
 let id,r;
@@ -73,7 +81,7 @@ function start(){
  scr.innerHTML=`<div class="hero"><p class="eyebrow">NOTMEDIA × AGROSUPER</p><h1 style="font-size:32px">Crea contenido con las marcas que ya están en tu mesa</h1><p>Responde 7 preguntas en unos 4 minutos y te enviamos un kit de productos Agrosuper.</p></div>
  <div class="pad" style="display:flex;flex-direction:column;gap:10px"><p class="eyebrow" style="color:var(--muted)">CÓMO FUNCIONA</p>
  <div class="card"><span class="num">1</span><div><b>Tu cuenta y tu dirección</b><div class="note">30 segundos</div></div></div>
- <div class="card"><span class="num hot">2</span><div><b>Un audio contándonos de tu casa</b><div class="note">1 a 2 minutos, con tu voz</div></div></div>
+ <div class="card"><span class="num hot">2</span><div><b>Un audio contándonos de tu casa</b><div class="note">Hasta 2 minutos, con tu voz</div></div></div>
  <div class="card"><span class="num">3</span><div><b>Cinco preguntas rápidas</b><div class="note">Solo tocar opciones</div></div></div>
  <p class="msg">${r.paso>0&&!r.completo?`Tienes ${r.paso} de 7 respuestas guardadas. Puedes seguir donde quedaste.`:esc(msg)}</p></div>
  <div class="grow"></div>
@@ -98,13 +106,13 @@ function render(){
  if(q.k==='datos')body=[['nombre','Tu nombre','name'],['cuenta','Tu cuenta principal (Instagram o TikTok)','off'],['direccion','Dirección','street-address'],['comuna','Comuna','address-level2']].map(([k,l,a])=>`<label for="f_${k}">${l}</label><input id="f_${k}" data-k="${k}" value="${esc(r[k])}" autocomplete="${a}">`).join('');
  else if(q.k==='audio'){
   const recording=rec&&rec.state==='recording';
-  body=`<div class="chips"><span class="chip">Entre 1 y 2 minutos</span><span class="chip">No hay respuestas correctas</span></div>
-  <div class="rec"><div class="time"><b id="tm">${fmt(secs)}</b> <span>/ 2:00</span></div>
-  <p class="live">${recording?'Grabando… habla con naturalidad':r.audio_ok?'Audio recibido':blob?(secs<MIN?'Muy corto: graba al menos 1 minuto':'Escúchalo y envíalo'):'Toca para empezar a grabar'}</p>
+  body=`<div class="chips"><span class="chip">Hasta 2 minutos</span><span class="chip">No hay respuestas correctas</span></div>
+  <div class="rec"><div class="guide"><small>${recording?'AHORA CUÉNTANOS':'TE IREMOS PREGUNTANDO'}</small><b id="gq">${esc(GUIDE[recording?gi():0])}</b><div class="dots" id="gd">${GUIDE.map((_,i)=>`<i class="${i===(recording?gi():0)?'on':''}"></i>`).join('')}</div></div><div class="time"><b id="tm">${fmt(secs)}</b> <span>/ 2:00</span></div>
+  <p class="live">${recording?'Grabando… habla con naturalidad':r.audio_ok?'Audio recibido':blob?'Escúchalo y envíalo':'Toca para empezar a grabar'}</p>
   <button class="mic ${recording?'on':''}" id="mic" aria-label="${recording?'Detener grabación':'Empezar a grabar'}" ${busy||r.audio_ok?'disabled':''}><i></i></button></div>
   ${blob?`<audio controls src="${URL.createObjectURL(blob)}" style="margin-top:14px"></audio>`:''}
   ${blob&&!r.audio_ok&&!recording?`<div style="display:flex;gap:10px;margin-top:12px"><button class="link" id="redo" style="flex:1">Volver a grabar</button><button class="btn" id="send" style="flex:1" ${secs<MIN||busy?'disabled':''}>${busy?'Enviando…':'Enviar audio'}</button></div>`:''}
-  ${r.audio_ok?`<p class="note" style="margin-top:12px">Lo que entendimos: ${esc(transcript||'audio recibido')}</p><button class="link" id="redo">Grabar de nuevo</button>`:''}`;
+  ${r.audio_ok?`<p class="note" style="margin-top:12px">${transcript?'Lo que entendimos: '+esc(transcript):'Tu audio quedó guardado.'}</p><button class="link" id="redo">Grabar de nuevo</button>`:''}`;
  }else body=`<div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}" aria-pressed="${r[q.k].includes(o)}">${esc(o)}</button>`).join('')}</div><p class="hint" style="margin-top:12px">Puedes elegir más de una opción.</p>`;
  scr.innerHTML=`<div class="pad" style="padding-top:36px"><div class="prog"><button class="link" id="back" style="padding:0">Volver</button><span>Pregunta ${step+1} de 7</span></div>
  <div class="bar"><b style="width:${Math.round((step+1)/7*100)}%"></b></div>
@@ -140,7 +148,7 @@ async function toggle(){
   rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
   rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());clearInterval(timer);blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});render()};
   rec.start(1000);
-  timer=setInterval(()=>{secs++;const t=document.getElementById('tm');if(t)t.textContent=fmt(secs);if(secs>=MAX)stopRec()},1000);
+  timer=setInterval(()=>{secs++;const t=document.getElementById('tm');if(t)t.textContent=fmt(secs);if(secs%STEP===0){const g=document.getElementById('gq'),d=document.getElementById('gd');if(g){g.textContent=GUIDE[gi()];g.classList.remove('in');void g.offsetWidth;g.classList.add('in')}if(d)[...d.children].forEach((x,i)=>x.className=i===gi()?'on':'')}if(secs>=MAX)stopRec()},1000);
   render();
  }catch(e){msg='No tenemos permiso para usar el micrófono. Actívalo en tu navegador y vuelve a intentar.';render()}
 }
