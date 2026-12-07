@@ -46,6 +46,7 @@ function fake(i) {
     audio_texto: paso >= 2 ? relato : "", audio_seg: paso >= 2 ? int(35, 120) : 0, transcripcion: paso >= 2 ? "ok" : "",
     vive: paso >= 3 ? vive : [], compras: paso >= 4 ? pick(COMPRAS, 2) : [], marcas: paso >= 5 ? compra : [],
     temas: paso >= 6 ? temas : [], crear: paso >= 7 ? pick(CREAR, 2) : [],
+    cobertura: (() => { const dm = Math.random() < 0.8 ? int(150, 1900) : int(2100, 6000); const cad = rnd(["Líder", "Jumbo", "Santa Isabel", "Unimarc", "Tottus"]); return { estado: "ok", disponible: dm <= 2000, mas_cercano: { nombre: cad + " " + rnd(CALLES), cadena: cad, distancia_m: dm }, en_radio: dm <= 2000 ? int(1, 5) : 0, cadenas: dm <= 2000 ? [cad] : [], demo: true, at: Date.now() }; })(),
     paso, completo: paso === 7, creado: Date.now() - int(0, 20) * 86400000, actualizado: Date.now() - int(0, 72) * 3600000,
   };
   let a = null;

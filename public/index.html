@@ -135,7 +135,7 @@ async function advance(later){
  const ok=canNext();if(!ok&&!later)return;
  r.paso=Math.max(r.paso,ok?step+1:step);if(step===6&&ok&&!later)r.completo=true;
  busy=true;refresh();
- try{await save();busy=false;if(later){msg='Guardado. Puedes seguir cuando quieras.';step=-1;start()}else{step++;msg='';render()}}
+ try{await save();if(step===0&&r.direccion)fetch('/api/cobertura',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id})}).catch(()=>{});busy=false;if(later){msg='Guardado. Puedes seguir cuando quieras.';step=-1;start()}else{step++;msg='';render()}}
  catch(e){busy=false;msg='No pudimos guardar. Revisa tu conexión e intenta de nuevo.';render()}
 }
 async function toggle(){

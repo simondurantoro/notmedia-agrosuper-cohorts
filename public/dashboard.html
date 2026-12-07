@@ -10,7 +10,9 @@
 <style>
 .dash{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1376px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
 .dh div:last-child{flex-wrap:wrap}
-.mom{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 16px}
+#mom tr{cursor:pointer}#mom tr.on td{background:var(--soft)}#mom td.n{text-align:right;font-variant-numeric:tabular-nums}
+.pb{display:flex;align-items:center;gap:8px}.pb .t{flex:1;height:10px;border-radius:5px;background:var(--line);min-width:60px}.pb .t b{display:block;height:10px;border-radius:5px;background:var(--acc);max-width:100%}.pb span{width:40px;text-align:right;font-size:13px;font-weight:600}
+.ok{color:#2F6B4F;font-weight:600}.no{color:var(--accink);font-weight:600}
 .mom h3{font-size:17px;margin-bottom:2px}
 .coh{display:grid;grid-template-columns:minmax(0,1fr) 110px 34px;gap:4px 10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:8px 6px;color:var(--ink);font-size:14px;min-height:44px}
 .coh:hover,.coh.on{background:var(--soft)}
@@ -60,10 +62,10 @@ tr.sel td{background:var(--soft)}
 <main class="dash" id="dash" hidden>
 <div class="dh"><div><p class="eyebrow" style="color:var(--accink)">MOTOR 01 · LLENAR</p><h1>Llenado de cohorts</h1></div><div style="display:flex;gap:10px;align-items:center"><p class="note" id="st" style="margin:0"></p><button class="sm" id="reload">Actualizar</button><button class="sm" id="seed">Cargar datos de ejemplo</button><button class="sm" id="unseed">Borrar ejemplos</button></div></div>
 <div class="kpis" id="kpis"></div>
-<section class="panel" style="flex:none"><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:baseline"><h2>Perfiles por cohort</h2><p class="note" style="margin:0" id="cf">Toca un cohort para filtrar la tabla. Cohort principal asignado por la IA.</p></div><div class="mom" id="mom"></div></section>
+<section class="panel" style="flex:none"><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:baseline"><h2>Metas por cohort</h2><p class="note" style="margin:0">Meta mensual = activaciones esperadas. Reserva = 3 veces la meta. Toca un cohort para filtrar las respuestas.</p></div><div class="scroll"><table class="stack"><thead><tr><th>Cohort</th><th style="text-align:right">Meta mensual</th><th style="text-align:right">Reserva necesaria</th><th style="text-align:right">Llenados</th><th style="min-width:140px">Avance de la reserva</th><th style="text-align:right">Listos para activar</th><th style="text-align:right">Con producto a menos de 24 h</th></tr></thead><tbody id="mom"></tbody></table></div><p class="note" style="margin:0">Listos para activar = encuesta completa y supermercado a menos de 2 km. Cobertura calculada con la dirección y los supermercados de OpenStreetMap; luego se cruza con las salas que informe Agrosuper.</p></section>
 <div class="row">
 <section class="panel"><h2>Hasta qué pregunta llegan</h2><p class="note" style="margin:0">Con las dos primeras ya se puede asignar un cohort. Llegar a la 7 indica interés alto.</p><div id="funnel" style="display:flex;flex-direction:column;gap:8px"></div></section>
-<section class="panel" style="flex:2 1 520px"><h2 id="rt">Respuestas</h2><div class="scroll"><table class="stack"><thead><tr><th>Creador</th><th>Comuna</th><th>Respondió</th><th>Cohort sugerido</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="panel" style="flex:2 1 520px"><h2 id="rt">Respuestas</h2><div class="scroll"><table class="stack"><thead><tr><th>Creador</th><th>Comuna</th><th>Respondió</th><th>Cohort sugerido</th><th>24 h</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section>
 </div>
 <section class="detail" id="det"><h2>Selecciona una respuesta</h2><p>Aquí escuchas el audio, lees la transcripción y ves los cohorts que sugiere la IA.</p></section>
 <p class="note">Cohorts de ejemplo; los define Agrosuper. La audiencia de cada cuenta se cruza aparte con HypeAuditor.</p>
@@ -76,13 +78,13 @@ const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const NAMES=['Cuenta y dirección','Audio','Con quién vive','Dónde compra','Marcas','Temas en redes','Qué quiere crear'];
 const BRANDS=['Super Pollo','Super Cerdo','La Crianza','Sopraval'];
 let key='';try{key=sessionStorage.getItem('dk')||''}catch(e){}
-let items=[],sel=null,busy={},audioUrl={},cohorts=[],fc=null;
+let items=[],sel=null,busy={},audioUrl={},cohorts=[],fc=null,META={},RADIO=2000;
 const $=id=>document.getElementById(id);
 
 async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{...(opts.headers||{}),'x-dash-key':key,'content-type':'application/json'}});if(r.status===401)throw new Error('401');return r}
 async function load(){
  $('st').textContent='Cargando…';
- try{const r=await api('/api/list');const j=await r.json();items=j.items||[];cohorts=j.cohorts||[];$('st').textContent=items.length+' respuestas';show(true);render()}
+ try{const r=await api('/api/list');const j=await r.json();items=j.items||[];cohorts=j.cohorts||[];META=j.meta||{};RADIO=j.radio||2000;$('st').textContent=items.length+' respuestas';show(true);render()}
  catch(e){if(e.message==='401'){show(false);$('lmsg').textContent=key?'Clave incorrecta.':''}else $('st').textContent='No se pudieron cargar los datos.'}
 }
 function show(ok){$('login').hidden=ok;$('dash').hidden=!ok}
@@ -91,17 +93,21 @@ $('reload').onclick=load;
 async function seed(action){const b=$(action==='crear'?'seed':'unseed');b.disabled=true;$('st').textContent=action==='crear'?'Creando perfiles de ejemplo…':'Borrando ejemplos…';try{const r=await api('/api/seed',{method:'POST',body:JSON.stringify({action,n:84})});if(!r.ok)throw 0}catch(e){$('st').textContent='No se pudo completar.'}b.disabled=false;load()}
 $('seed').onclick=()=>seed('crear');$('unseed').onclick=()=>seed('borrar');
 
+function cov(d){const c=d.cobertura;if(!c)return d.direccion?'<span class="note">Pendiente</span>':'<span class="note">Sin dirección</span>';if(c.estado==='error')return '<span class="note">Error</span>';if(c.estado==='sin_direccion')return '<span class="note">Dirección no encontrada</span>';const m=c.mas_cercano;const d2=m?(m.distancia_m>=1000?(m.distancia_m/1000).toFixed(1).replace('.',',')+' km':m.distancia_m+' m'):'';return c.disponible?`<span class="ok">Sí</span> <span class="note">${esc(m?.cadena||m?.nombre||'')} a ${d2}</span>`:`<span class="no">No</span> <span class="note">${m?'más cercano a '+d2:'sin supermercados cerca'}</span>`}
 function render(){
  const n=items.length,full=items.filter(x=>x.d.completo).length,part=items.filter(x=>!x.d.completo&&x.d.paso>=2).length,an=items.filter(x=>x.a).length;
- $('kpis').innerHTML=[['Inscritos',n],['Respondieron las 7',full],['Parciales para seguimiento',part],['Analizados con IA',an]].map(k=>`<div class="k"><p>${k[0]}</p><strong>${k[1]}</strong></div>`).join('');
+ $('kpis').innerHTML=[['Inscritos',n],['Respondieron las 7',full],['Parciales para seguimiento',part],['Analizados con IA',an],['Con producto a menos de 24 h',items.filter(x=>x.d.cobertura?.disponible).length]].map(k=>`<div class="k"><p>${k[0]}</p><strong>${k[1]}</strong></div>`).join('');
  $('funnel').innerHTML=NAMES.map((nm,i)=>{const c=items.filter(x=>(x.d.paso||0)>=i+1).length,p=n?Math.round(c/n*100):0;return`<div class="fr"><span>${i+1} · ${nm}</span><span class="t"><b class="${i<2?'hot':''}" style="width:${p}%"></b></span><span>${p}%</span></div>`}).join('');
  const top=x=>x.a?.cohorts?.[0]?.nombre;
  const cnt={};items.forEach(x=>{const t=top(x);if(t)cnt[t]=(cnt[t]||0)+1});const mx=Math.max(1,...Object.values(cnt));
- $('mom').innerHTML=cohorts.map(c=>`<button class="coh ${fc===c[0]?'on':''}" data-c="${esc(c[0])}"><span><b>${esc(c[0])}</b></span><span class="t"><b style="width:${Math.round((cnt[c[0]]||0)/mx*100)}%"></b></span><span style="text-align:right;font-weight:600">${cnt[c[0]]||0}</span><small>${esc(c[2].join(' · '))}</small></button>`).join('');
- document.querySelectorAll('#mom .coh').forEach(b=>b.onclick=()=>{fc=fc===b.dataset.c?null:b.dataset.c;render()});
+ const km=m=>m>=1000?(m/1000).toFixed(1).replace('.',',')+' km':m+' m';
+ const by=c=>items.filter(x=>top(x)===c);
+ $('mom').innerHTML=cohorts.map(c=>{const g=by(c[0]),meta=META[c[0]]||0,res=meta*3,ll=g.length,pct=res?Math.round(ll/res*100):0,lis=g.filter(x=>x.d.completo&&x.d.cobertura?.disponible).length,c24=g.filter(x=>x.d.cobertura?.disponible).length;
+  return`<tr class="${fc===c[0]?'on':''}" data-c="${esc(c[0])}"><td><b>${esc(c[0])}</b><br><span class="note">${esc(c[2].join(' · '))}</span></td><td class="n">${meta}</td><td class="n">${res}</td><td class="n">${ll}</td><td><div class="pb"><span class="t"><b style="width:${Math.min(pct,100)}%"></b></span><span>${pct}%</span></div></td><td class="n">${lis}</td><td class="n">${c24}${ll?` <span class="note">(${Math.round(c24/ll*100)}%)</span>`:''}</td></tr>`}).join('')+(()=>{const tm=cohorts.reduce((a,c)=>a+(META[c[0]]||0),0),tl=items.filter(x=>top(x)).length,tli=items.filter(x=>top(x)&&x.d.completo&&x.d.cobertura?.disponible).length,t24=items.filter(x=>top(x)&&x.d.cobertura?.disponible).length;return`<tr style="cursor:default"><td><b>Total</b></td><td class="n"><b>${tm}</b></td><td class="n"><b>${tm*3}</b></td><td class="n"><b>${tl}</b></td><td><div class="pb"><span class="t"><b style="width:${Math.min(Math.round(tl/(tm*3||1)*100),100)}%"></b></span><span>${Math.round(tl/(tm*3||1)*100)}%</span></div></td><td class="n"><b>${tli}</b></td><td class="n"><b>${t24}</b></td></tr>`})();
+ document.querySelectorAll('#mom tr[data-c]').forEach(b=>b.onclick=()=>{fc=fc===b.dataset.c?null:b.dataset.c;render()});
  $('rt').textContent=fc?'Respuestas · '+fc:'Respuestas';
  const rows=[...items].filter(x=>!fc||top(x)===fc).sort((a,b)=>(!!a.d.demo-!!b.d.demo)||(b.d.actualizado||0)-(a.d.actualizado||0));
- $('rows').innerHTML=rows.length?rows.map(x=>{const top=x.a?.cohorts?.[0];return`<tr class="${sel===x.id?'sel':''}"><td><b>${esc(x.d.nombre||'Sin nombre')}</b><span class="tag ${x.d.demo?'':'real'}">${x.d.demo?'ejemplo':'real'}</span><br><span class="note">${esc(x.d.cuenta)}</span></td><td>${esc(x.d.comuna)}</td><td>${x.d.paso||0} de 7</td><td>${top?esc(top.nombre)+' · '+esc(top.puntaje):'<span class="note">Sin analizar</span>'}</td><td><button class="sm" data-id="${esc(x.id)}">Ver</button></td></tr>`}).join(''):`<tr><td colspan="5" class="note">Aún no hay respuestas. Abre la encuesta y responde.</td></tr>`;
+ $('rows').innerHTML=rows.length?rows.map(x=>{const top=x.a?.cohorts?.[0];return`<tr class="${sel===x.id?'sel':''}"><td><b>${esc(x.d.nombre||'Sin nombre')}</b><span class="tag ${x.d.demo?'':'real'}">${x.d.demo?'ejemplo':'real'}</span><br><span class="note">${esc(x.d.cuenta)}</span></td><td>${esc(x.d.comuna)}</td><td>${x.d.paso||0} de 7</td><td>${top?esc(top.nombre)+' · '+esc(top.puntaje):'<span class="note">Sin analizar</span>'}</td><td>${cov(x.d)}</td><td><button class="sm" data-id="${esc(x.id)}">Ver</button></td></tr>`}).join(''):`<tr><td colspan="6" class="note">Aún no hay respuestas. Abre la encuesta y responde.</td></tr>`;
  document.querySelectorAll('#rows .sm').forEach(b=>b.onclick=()=>{sel=b.dataset.id;render()});
  det();
 }
@@ -112,6 +118,7 @@ async function det(){
  <p>${esc(d.cuenta)} · ${esc(d.direccion)} · ${d.paso||0} de 7 respondidas${d.audio_seg?' · audio '+fmt(d.audio_seg):''}</p>
  ${d.audio||d.audio_texto?`<audio controls id="au" style="width:100%"></audio>`:''}
  ${d.audio&&!d.audio_texto?`<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><p style="margin:0">${d.transcripcion==='error'?'La transcripción falló. Revisa el crédito de OpenAI y reintenta.':'Audio sin transcribir.'}</p><button class="sm" id="tr" ${busy['t'+x.id]?'disabled':''}>${busy['t'+x.id]?'Transcribiendo…':'Transcribir ahora'}</button></div>`:''}
+ <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#21423A;border-radius:12px;padding:12px 14px"><p style="margin:0;flex:1 1 260px;color:#F7F4EC"><b>Producto en menos de 24 h:</b> ${d.cobertura?.disponible?'Sí':d.cobertura?'No':'Sin calcular'}${d.cobertura?.mas_cercano?` · ${esc(d.cobertura.mas_cercano.nombre)} a ${d.cobertura.mas_cercano.distancia_m>=1000?(d.cobertura.mas_cercano.distancia_m/1000).toFixed(1).replace('.',',')+' km':d.cobertura.mas_cercano.distancia_m+' m'}`:''}${d.cobertura?.en_radio?` · ${d.cobertura.en_radio} supermercados a menos de 2 km`:''}</p>${x.d.demo?'':`<button class="sm" id="cv" ${busy['c'+x.id]?'disabled':''}>${busy['c'+x.id]?'Buscando…':d.cobertura?'Recalcular':'Buscar supermercados'}</button>`}</div>
  <p class="eyebrow">LO QUE CONTÓ</p><blockquote>${esc(d.audio_texto||(d.audio?'Escucha el audio arriba.':'Todavía no envía el audio.'))}</blockquote>
  <div class="chips">${['vive','compras','marcas','temas','otros','crear'].flatMap(k=>d[k]||[]).map(o=>`<span class="chip">${esc(o)}</span>`).join('')}</div>
  ${a?`<p class="eyebrow">LO QUE EXTRAE LA IA</p><p>${esc(a.resumen)}</p>
@@ -124,8 +131,15 @@ async function det(){
  <p class="note" id="anMsg" style="color:#C9D6CE"></p>`;
  const b=$('an');if(b)b.onclick=()=>analyze(x.id);
  const tr=$('tr');if(tr)tr.onclick=()=>retrans(x.id);
+ const cv=$('cv');if(cv)cv.onclick=()=>recov(x.id);
  const au=$('au');
  if(au){if(!audioUrl[x.id]){try{const r=await api('/api/list?audio='+encodeURIComponent(x.id));if(r.ok)audioUrl[x.id]=URL.createObjectURL(await r.blob())}catch(e){}}if(audioUrl[x.id]&&$('au'))$('au').src=audioUrl[x.id]}
+}
+async function recov(id){
+ busy['c'+id]=true;det();
+ try{const r=await api('/api/cobertura',{method:'POST',body:JSON.stringify({id})});const j=await r.json();const it=items.find(y=>y.id===id);if(it&&j.cobertura)it.d={...it.d,cobertura:j.cobertura};if(!r.ok)throw new Error('no se pudo consultar el mapa')}
+ catch(e){busy['c'+id]=false;render();const m=$('anMsg');if(m)m.textContent='Cobertura: '+e.message+'. Intenta de nuevo.';return}
+ busy['c'+id]=false;render();
 }
 async function retrans(id){
  busy['t'+id]=true;det();

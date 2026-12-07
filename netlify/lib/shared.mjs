@@ -61,3 +61,55 @@ export async function transcribe(s, id) {
   await s.setJSON(`resp/${id}`, { ...prev, audio_texto: text.slice(0, 8000), transcripcion: "ok" });
   return text;
 }
+
+// Activaciones mensuales esperadas por cohort (suman ~400). La reserva necesaria es 3 veces esto.
+export const META = {
+  "Rutinas escolares": 40, "Cocina exprés entre semana": 35, "Primer hogar": 25, "Deporte y proteína": 25,
+  "Almuerzo para llevar": 20, "Comer consciente": 25, "Foodies exploradores": 30, "Picoteo y previas": 30,
+  "Antojos y comfort": 25, "Air fryer y cocina práctica": 30, "Asado de fin de semana": 40,
+  "Almuerzo familiar del domingo": 30, "Celebraciones y fechas": 25, "Sabores de raíz": 20,
+};
+
+// Radio para considerar que el creador puede comprar el producto en menos de 24 horas.
+export const RADIO_24H = 2000;
+const CADENAS = ["Líder", "Lider", "Jumbo", "Santa Isabel", "Unimarc", "Tottus", "Acuenta", "aCuenta", "Mayorista 10", "OK Market"];
+const UA = { "user-agent": "notmedia-cohorts-demo/1.0 (https://notmedia-cohorts.netlify.app)" };
+
+const dist = (a, b) => {
+  const R = 6371000, r = (x) => (x * Math.PI) / 180;
+  const dLat = r(b.lat - a.lat), dLon = r(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(h)));
+};
+
+// Busca la dirección (OpenStreetMap) y los supermercados cercanos. Devuelve el resultado de cobertura.
+export async function cobertura(direccion, comuna) {
+  const q = encodeURIComponent(`${direccion}, ${comuna}, Chile`);
+  const g = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=cl&q=${q}`, { headers: UA });
+  if (!g.ok) throw new Error("geo " + g.status);
+  const [hit] = await g.json();
+  if (!hit) return { estado: "sin_direccion", disponible: false, at: Date.now() };
+  const p = { lat: Number(hit.lat), lon: Number(hit.lon) };
+  const query = `[out:json][timeout:8];(node["shop"="supermarket"](around:${RADIO_24H * 2},${p.lat},${p.lon});way["shop"="supermarket"](around:${RADIO_24H * 2},${p.lat},${p.lon}););out center tags 40;`;
+  const o = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", headers: { ...UA, "content-type": "application/x-www-form-urlencoded" }, body: "data=" + encodeURIComponent(query) });
+  if (!o.ok) throw new Error("overpass " + o.status);
+  const { elements = [] } = await o.json();
+  const sup = elements
+    .map((e) => {
+      const c = e.center || { lat: e.lat, lon: e.lon };
+      const name = e.tags?.name || e.tags?.brand || "Supermercado";
+      const cadena = CADENAS.find((k) => (name + " " + (e.tags?.brand || "")).toLowerCase().includes(k.toLowerCase())) || "";
+      return { nombre: name, cadena: cadena.replace("Lider", "Líder").replace("aCuenta", "Acuenta"), distancia_m: dist(p, { lat: c.lat, lon: c.lon }) };
+    })
+    .sort((a, b) => a.distancia_m - b.distancia_m);
+  const cerca = sup.filter((x) => x.distancia_m <= RADIO_24H);
+  return {
+    estado: "ok",
+    disponible: cerca.length > 0,
+    mas_cercano: sup[0] || null,
+    en_radio: cerca.length,
+    cadenas: [...new Set(cerca.map((x) => x.cadena).filter(Boolean))],
+    lugar: hit.display_name?.split(",").slice(0, 3).join(",") || "",
+    at: Date.now(),
+  };
+}
