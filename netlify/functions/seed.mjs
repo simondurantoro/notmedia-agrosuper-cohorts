@@ -39,7 +39,7 @@ function fake(i) {
   // Distribución de avance: la mayoría termina, algunos quedan a medias.
   const r = Math.random();
   const paso = r < 0.55 ? 7 : r < 0.7 ? int(4, 6) : r < 0.9 ? int(2, 3) : 1;
-  const brands = c[3];
+  const brands = c[2];
   const compra = Math.random() < 0.2 ? [rnd(COMPETENCIA), rnd(brands)] : pick(brands, int(1, brands.length));
   const d = {
     demo: true, nombre, cuenta: handle, comuna: rnd(COMUNAS), direccion: `${rnd(CALLES)} ${int(100, 9999)}`,
@@ -50,7 +50,7 @@ function fake(i) {
   };
   let a = null;
   if (paso >= 2 && Math.random() < 0.85) {
-    const otros = pick(COHORTS.filter((x) => x[0] !== c[0] && x[1] === c[1]), 1).concat(pick(COHORTS.filter((x) => x[1] !== c[1]), 1));
+    const otros = pick(COHORTS.filter((x) => x[0] !== c[0]), 2);
     const p1 = int(78, 96);
     const afin = Object.fromEntries(BRANDS.map((b) => [b, brands.includes(b) ? int(65, 95) : int(20, 60)]));
     a = {
@@ -58,7 +58,7 @@ function fake(i) {
       resumen: `Perfil de ejemplo del cohort ${c[0]}. ${relato}`,
       etiquetas: estilo, estilo_de_vida: estilo, temas_contenido: temas,
       marcas_espontaneas: Math.random() < 0.4 ? [brands[0]] : [],
-      cohorts: [{ nombre: c[0], puntaje: p1, razon: c[2] }, ...otros.map((o, k) => ({ nombre: o[0], puntaje: p1 - int(12, 30) - k * 8, razon: o[2] }))],
+      cohorts: [{ nombre: c[0], puntaje: p1, razon: c[1] }, ...otros.map((o, k) => ({ nombre: o[0], puntaje: p1 - int(12, 30) - k * 8, razon: o[1] }))],
       afinidad: afin,
       marcas_recomendadas: brands.slice(0, 2).map((m) => ({ marca: m, razon: `Marca prioritaria del cohort ${c[0]}` })),
       calidad_relato: int(45, 95),

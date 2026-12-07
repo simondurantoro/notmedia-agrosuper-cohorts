@@ -10,7 +10,7 @@
 <style>
 .dash{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1376px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
 .dh div:last-child{flex-wrap:wrap}
-.mom{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.mom{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 16px}
 .mom h3{font-size:17px;margin-bottom:2px}
 .coh{display:grid;grid-template-columns:minmax(0,1fr) 110px 34px;gap:4px 10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:8px 6px;color:var(--ink);font-size:14px;min-height:44px}
 .coh:hover,.coh.on{background:var(--soft)}
@@ -77,7 +77,6 @@ const NAMES=['Cuenta y dirección','Audio','Con quién vive','Dónde compra','Ma
 const BRANDS=['Super Pollo','Super Cerdo','La Crianza','Sopraval'];
 let key='';try{key=sessionStorage.getItem('dk')||''}catch(e){}
 let items=[],sel=null,busy={},audioUrl={},cohorts=[],fc=null;
-const MOM={Wen:'Wen · funcional (el bocado del hambre)',Zhao:'Zhao · elección (el bocado de la elección)',Wogh:'Wogh · corazón del sabor (el bocado del recuerdo)'};
 const $=id=>document.getElementById(id);
 
 async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{...(opts.headers||{}),'x-dash-key':key,'content-type':'application/json'}});if(r.status===401)throw new Error('401');return r}
@@ -98,7 +97,7 @@ function render(){
  $('funnel').innerHTML=NAMES.map((nm,i)=>{const c=items.filter(x=>(x.d.paso||0)>=i+1).length,p=n?Math.round(c/n*100):0;return`<div class="fr"><span>${i+1} · ${nm}</span><span class="t"><b class="${i<2?'hot':''}" style="width:${p}%"></b></span><span>${p}%</span></div>`}).join('');
  const top=x=>x.a?.cohorts?.[0]?.nombre;
  const cnt={};items.forEach(x=>{const t=top(x);if(t)cnt[t]=(cnt[t]||0)+1});const mx=Math.max(1,...Object.values(cnt));
- $('mom').innerHTML=['Wen','Zhao','Wogh'].map(m=>`<div><h3>${esc(MOM[m])}</h3>${cohorts.filter(c=>c[1]===m).map(c=>`<button class="coh ${fc===c[0]?'on':''}" data-c="${esc(c[0])}"><span><b>${esc(c[0])}</b></span><span class="t"><b style="width:${Math.round((cnt[c[0]]||0)/mx*100)}%"></b></span><span style="text-align:right;font-weight:600">${cnt[c[0]]||0}</span><small>${esc(c[3].join(' · '))}</small></button>`).join('')}</div>`).join('');
+ $('mom').innerHTML=cohorts.map(c=>`<button class="coh ${fc===c[0]?'on':''}" data-c="${esc(c[0])}"><span><b>${esc(c[0])}</b></span><span class="t"><b style="width:${Math.round((cnt[c[0]]||0)/mx*100)}%"></b></span><span style="text-align:right;font-weight:600">${cnt[c[0]]||0}</span><small>${esc(c[2].join(' · '))}</small></button>`).join('');
  document.querySelectorAll('#mom .coh').forEach(b=>b.onclick=()=>{fc=fc===b.dataset.c?null:b.dataset.c;render()});
  $('rt').textContent=fc?'Respuestas · '+fc:'Respuestas';
  const rows=[...items].filter(x=>!fc||top(x)===fc).sort((a,b)=>(!!a.d.demo-!!b.d.demo)||(b.d.actualizado||0)-(a.d.actualizado||0));
@@ -117,7 +116,7 @@ async function det(){
  <div class="chips">${['vive','compras','marcas','temas','otros','crear'].flatMap(k=>d[k]||[]).map(o=>`<span class="chip">${esc(o)}</span>`).join('')}</div>
  ${a?`<p class="eyebrow">LO QUE EXTRAE LA IA</p><p>${esc(a.resumen)}</p>
  <div class="chips">${[...(a.etiquetas||[]),...(a.estilo_de_vida||[]),...(a.temas_contenido||[]).map(t=>'Habla de '+t)].map(t=>`<span class="chip">${esc(t)}</span>`).join('')}${(a.marcas_espontaneas||[]).map(t=>`<span class="chip hot">Menciona ${esc(t)} sin que se lo pregunten</span>`).join('')}</div>
- <div class="ck">${(a.cohorts||[]).slice(0,3).map((c,i)=>`<div><small>${i?'Cohort alternativo':'Cohort principal'}${(()=>{const k=cohorts.find(z=>z[0]===c.nombre);return k?' · '+esc(k[1]):''})()}</small><b>${esc(c.nombre)} · ${esc(c.puntaje)}</b><small>${esc(c.razon)}</small></div>`).join('')}
+ <div class="ck">${(a.cohorts||[]).slice(0,3).map((c,i)=>`<div><small>${i?'Cohort alternativo':'Cohort principal'}</small><b>${esc(c.nombre)} · ${esc(c.puntaje)}</b><small>${esc(c.razon)}</small></div>`).join('')}
  ${(a.marcas_recomendadas||[]).length?`<div><small>Marcas recomendadas</small><b>${a.marcas_recomendadas.map(m=>esc(m.marca)).join(' · ')}</b><small>${a.marcas_recomendadas.map(m=>esc(m.razon)).join(' ')}</small></div>`:''}
  <div><small>Afinidad con marcas Agrosuper</small><b>${BRANDS.map(b=>esc(b)+' '+esc(a.afinidad?.[b]??'–')).join(' · ')}</b></div>
  <div><small>Calidad del relato</small><b>${esc(a.calidad_relato)} de 100</b><small>${esc(a.siguiente_paso)}</small></div></div>`
