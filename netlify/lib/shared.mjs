@@ -82,6 +82,29 @@ const dist = (a, b) => {
   return Math.round(2 * R * Math.asin(Math.sqrt(h)));
 };
 
+// Busca supermercados cerca de un punto con Photon (buscador de OpenStreetMap), consultando por cadena y por "supermercado".
+const BUSCAR = ["Lider", "Jumbo", "Santa Isabel", "Unimarc", "Tottus", "Acuenta", "Mayorista 10", "OK Market", "supermercado", "supermarket"];
+async function supermercados(p) {
+  const res = await Promise.allSettled(BUSCAR.map(async (q) => {
+    const u = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${p.lat}&lon=${p.lon}&limit=8&osm_tag=shop:supermarket`;
+    const r = await fetch(u, { headers: { ...UA, accept: "application/json" }, signal: AbortSignal.timeout(6000) });
+    if (!r.ok) throw new Error("photon " + r.status);
+    return (await r.json()).features || [];
+  }));
+  const ok = res.filter((x) => x.status === "fulfilled");
+  if (!ok.length) { console.error("photon", res.map((x) => x.reason?.message).join(" | ")); throw new Error("photon"); }
+  const seen = new Set(), out = [];
+  for (const f of ok.flatMap((x) => x.value)) {
+    const key = `${f.properties?.osm_type}${f.properties?.osm_id}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const [lon, lat] = f.geometry?.coordinates || [];
+    if (lat == null) continue;
+    out.push({ lat, lon, name: f.properties?.name, street: f.properties?.street });
+  }
+  return out;
+}
+
 // Consulta Overpass probando varios servidores públicos; el principal a veces rechaza o se satura.
 const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
 async function overpass(query) {
@@ -105,14 +128,12 @@ export async function cobertura(direccion, comuna) {
   const [hit] = await g.json();
   if (!hit) return { estado: "sin_direccion", disponible: false, at: Date.now() };
   const p = { lat: Number(hit.lat), lon: Number(hit.lon) };
-  const query = `[out:json][timeout:8];(node["shop"="supermarket"](around:${RADIO_24H * 2},${p.lat},${p.lon});way["shop"="supermarket"](around:${RADIO_24H * 2},${p.lat},${p.lon}););out center tags 40;`;
-  const elements = await overpass(query);
-  const sup = elements
+  const found = await supermercados(p);
+  const sup = found
     .map((e) => {
-      const c = e.center || { lat: e.lat, lon: e.lon };
-      const name = e.tags?.name || e.tags?.brand || "Supermercado";
-      const cadena = CADENAS.find((k) => (name + " " + (e.tags?.brand || "")).toLowerCase().includes(k.toLowerCase())) || "";
-      return { nombre: name, cadena: cadena.replace("Lider", "Líder").replace("aCuenta", "Acuenta"), distancia_m: dist(p, { lat: c.lat, lon: c.lon }) };
+      const name = e.name || "Supermercado";
+      const cadena = CADENAS.find((k) => name.toLowerCase().includes(k.toLowerCase())) || "";
+      return { nombre: name + (e.street ? `, ${e.street}` : ""), cadena: cadena.replace("Lider", "Líder").replace("aCuenta", "Acuenta"), distancia_m: dist(p, e) };
     })
     .sort((a, b) => a.distancia_m - b.distancia_m);
   const cerca = sup.filter((x) => x.distancia_m <= RADIO_24H);
