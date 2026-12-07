@@ -1,4 +1,4 @@
-import { store, json, isTeam, validId } from "../lib/shared.mjs";
+import { store, json, isTeam, validId, COHORTS } from "../lib/shared.mjs";
 
 // Lista respuestas y análisis para el dashboard, o entrega el audio de un creador (?audio=<id>).
 export default async (req) => {
@@ -20,7 +20,7 @@ export default async (req) => {
       return { id, d, a };
     })
   );
-  return json({ items: items.filter((x) => x.d) });
+  return json({ items: items.filter((x) => x.d), cohorts: COHORTS });
 };
 
 export const config = { path: "/api/list" };

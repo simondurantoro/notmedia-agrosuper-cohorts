@@ -13,13 +13,24 @@ export const isTeam = (req) => {
   return !!key && req.headers.get("x-dash-key") === key;
 };
 
+// 14 cohorts de trabajo, ordenados por momento de consumo:
+// Wen = funcional (el bocado del hambre), Zhao = elección (el bocado de la elección), Wogh = corazón del sabor (el bocado del recuerdo).
+// [nombre, momento, descripción, marcas prioritarias]
 export const COHORTS = [
-  ["Rutinas escolares", "Hogares con hijos en edad escolar: almuerzos y colaciones de la semana"],
-  ["Cocina rápida entre semana", "Personas que cocinan a diario y buscan soluciones prácticas"],
-  ["Asado de fin de semana", "Parrilla y reuniones familiares o con amigos"],
-  ["Picoteo con amigos", "Juntas, previas y tablas para compartir"],
-  ["Comer liviano", "Interés en bienestar, proteína y comida saludable"],
-  ["Celebraciones en familia", "Cumpleaños, fiestas y fechas especiales"],
+  ["Rutinas escolares", "Wen", "Hogares con hijos en edad escolar: almuerzos, colaciones y la semana organizada", ["Super Pollo", "La Crianza"]],
+  ["Cocina exprés entre semana", "Wen", "Trabajan todo el día y cocinan rápido y práctico", ["Super Pollo", "La Crianza"]],
+  ["Primer hogar", "Wen", "Jóvenes que viven solos o en pareja hace poco, aprendiendo a cocinar con presupuesto", ["Super Pollo", "Super Cerdo"]],
+  ["Deporte y proteína", "Wen", "Gym, running o deporte; cocinan por rendimiento y preparan comida para la semana", ["Sopraval", "Super Pollo"]],
+  ["Almuerzo para llevar", "Wen", "Llevan comida al trabajo o la universidad; piensan en porciones y en lo que aguanta", ["Sopraval", "Super Pollo"]],
+  ["Comer consciente", "Zhao", "Bienestar, lectura de etiquetas, comida liviana y equilibrada", ["Sopraval"]],
+  ["Foodies exploradores", "Zhao", "Prueban recetas nuevas, cortes distintos y tendencias de cocina", ["Super Cerdo", "La Crianza"]],
+  ["Picoteo y previas", "Zhao", "Juntas con amigos, tablas, previas y partidos", ["La Crianza", "Super Cerdo"]],
+  ["Antojos y comfort", "Zhao", "Comida rica sin culpa: series, noches de sofá y antojos caseros", ["La Crianza", "Super Pollo"]],
+  ["Air fryer y cocina práctica", "Zhao", "Cocinan con gadgets y atajos; les gusta mostrar el truco", ["Super Pollo", "Super Cerdo", "La Crianza"]],
+  ["Asado de fin de semana", "Wogh", "La parrilla como ritual con familia o amigos", ["Super Cerdo", "La Crianza"]],
+  ["Almuerzo familiar del domingo", "Wogh", "La mesa larga, la receta de la casa y la familia reunida", ["Super Cerdo", "Super Pollo"]],
+  ["Celebraciones y fechas", "Wogh", "Cumpleaños, Fiestas Patrias, Navidad y fiestas en casa", ["Super Cerdo", "La Crianza"]],
+  ["Sabores de raíz", "Wogh", "Cocina chilena, recetas heredadas y sabores de región", ["Super Cerdo", "La Crianza", "Super Pollo"]],
 ];
 export const BRANDS = ["Super Pollo", "Super Cerdo", "La Crianza", "Sopraval"];
 
