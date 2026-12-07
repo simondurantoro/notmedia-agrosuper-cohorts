@@ -24,3 +24,4 @@ input,textarea{width:100%;padding:13px 14px;border-radius:12px;border:2px solid 
 .brand i{background:var(--acc);border-radius:50%}
 .brand small{font-family:Inter,Arial,sans-serif;font-weight:500;font-size:13px;color:#C9D7EA;margin-left:4px}
 .bdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+[hidden]{display:none!important}

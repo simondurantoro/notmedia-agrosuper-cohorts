@@ -31,8 +31,7 @@ const rnd = (a) => a[Math.floor(Math.random() * a.length)];
 const pick = (a, n) => [...a].sort(() => Math.random() - 0.5).slice(0, n);
 const int = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
-function fake(i) {
-  const c = COHORTS[i % COHORTS.length];
+function fake(c) {
   const [vive, temas, estilo, relato] = PERFIL[c[0]];
   const nombre = `${rnd(NOMBRES)} ${rnd(APELLIDOS)}`;
   const handle = "@" + nombre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, ".") + int(1, 99);
@@ -47,7 +46,7 @@ function fake(i) {
     vive: paso >= 3 ? vive : [], compras: paso >= 4 ? pick(COMPRAS, 2) : [], marcas: paso >= 5 ? compra : [],
     temas: paso >= 6 ? temas : [], crear: paso >= 7 ? pick(CREAR, 2) : [],
     cobertura: (() => { const dm = Math.random() < 0.8 ? int(150, 1900) : int(2100, 6000); const cad = rnd(["Líder", "Jumbo", "Santa Isabel", "Unimarc", "Tottus"]); return { estado: "ok", disponible: dm <= 2000, mas_cercano: { nombre: cad + " " + rnd(CALLES), cadena: cad, distancia_m: dm }, en_radio: dm <= 2000 ? int(1, 5) : 0, cadenas: dm <= 2000 ? [cad] : [], demo: true, at: Date.now() }; })(),
-    paso, completo: paso === 7, creado: Date.now() - int(0, 20) * 86400000, actualizado: Date.now() - int(0, 72) * 3600000,
+    paso, completo: paso === 7, creado: Date.now() - Math.floor(20 * Math.random() ** 1.3 * 86400000) - int(0, 3600000), actualizado: Date.now() - int(0, 72) * 3600000,
   };
   let a = null;
   if (paso >= 2 && Math.random() < 0.85) {
@@ -70,26 +69,24 @@ function fake(i) {
   return { d, a };
 }
 
+// Los ejemplos se guardan en un archivo por cohort (demo/<n>) para que el dashboard cargue rápido con miles de perfiles.
 export default async (req) => {
   if (req.method !== "POST") return json({ error: "method" }, 405);
   if (!isTeam(req)) return json({ error: "Clave incorrecta" }, 401);
-  const { action, n = 84 } = await req.json().catch(() => ({}));
+  const { action, cohort, n = 50 } = await req.json().catch(() => ({}));
   const s = store();
   if (action === "borrar") {
     const keys = [];
-    for (const p of ["resp/demo-", "ana/demo-"]) keys.push(...(await s.list({ prefix: p })).blobs.map((b) => b.key));
+    for (const p of ["demo/", "resp/demo-", "ana/demo-"]) keys.push(...(await s.list({ prefix: p })).blobs.map((b) => b.key));
     for (let i = 0; i < keys.length; i += 25) await Promise.all(keys.slice(i, i + 25).map((k) => s.delete(k)));
     return json({ ok: true, borrados: keys.length });
   }
-  const total = Math.min(Math.max(Number(n) || 0, 1), 200);
-  const jobs = [];
-  for (let i = 0; i < total; i++) {
-    const id = "demo-" + Math.random().toString(36).slice(2, 10);
-    const { d, a } = fake(i);
-    jobs.push(() => s.setJSON(`resp/${id}`, d));
-    if (a) jobs.push(() => s.setJSON(`ana/${id}`, a));
-  }
-  for (let i = 0; i < jobs.length; i += 25) await Promise.all(jobs.slice(i, i + 25).map((f) => f()));
+  const idx = COHORTS.findIndex((c) => c[0] === cohort);
+  if (idx < 0) return json({ error: "cohort" }, 400);
+  const total = Math.min(Math.max(Number(n) || 0, 1), 400);
+  const prev = (await s.get(`demo/${idx}`, { type: "json" })) || [];
+  const nuevos = Array.from({ length: total }, () => ({ id: "demo-" + Math.random().toString(36).slice(2, 10), ...fake(COHORTS[idx]) }));
+  await s.setJSON(`demo/${idx}`, prev.concat(nuevos));
   return json({ ok: true, creados: total });
 };
 
