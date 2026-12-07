@@ -8,12 +8,12 @@
 <link rel="stylesheet" href="app.css">
 <style>
 .wrap{padding:clamp(20px,4vw,48px) 16px;display:flex;justify-content:center}
-.phone{width:100%;max-width:420px;background:#111A17;border-radius:54px;padding:12px}
+.phone{width:100%;max-width:420px;background:#0A1F3A;border-radius:54px;padding:12px}
 .screen{background:var(--bg);border-radius:44px;min-height:780px;display:flex;flex-direction:column;overflow:hidden}
 @media(max-width:600px){.wrap{padding:0}.phone{max-width:none;border-radius:0;padding:0;background:none}.screen{border-radius:0;min-height:100vh}}
 .pad{padding:28px 26px}
-.hero{background:var(--forest);color:#F7F4EC;padding:56px 26px 28px;display:flex;flex-direction:column;gap:12px}
-.hero p{margin:0;color:#C9D6CE}
+.hero{background:var(--forest);color:#F4F6F9;padding:56px 26px 28px;display:flex;flex-direction:column;gap:12px}
+.hero p{margin:0;color:#C9D7EA}
 .prog{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--muted);font-weight:600}
 .bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px}
 .bar b{display:block;height:6px;border-radius:3px;background:var(--acc);transition:width .3s}
@@ -25,30 +25,30 @@
 .opt[aria-pressed=true]::after{content:"Elegido";font-size:13px;font-weight:600;color:var(--accink)}
 .grow{flex:1}
 .foot{padding:16px 26px 30px;display:flex;flex-direction:column;gap:10px;align-items:center}
-.rec{margin-top:16px;background:var(--forest);border-radius:24px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:12px;color:#F7F4EC}
+.rec{margin-top:16px;background:var(--forest);border-radius:24px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:12px;color:#F4F6F9}
 .time{font-family:'Space Grotesk',Arial,sans-serif;font-size:36px;font-weight:700}
-.time span{font-size:18px;color:#9FB3AA;font-weight:500}
-.mic{width:84px;height:84px;border-radius:42px;border:6px solid #F7F4EC;background:var(--acc);display:flex;align-items:center;justify-content:center}
-.mic i{display:block;width:24px;height:24px;border-radius:12px;background:#F7F4EC}
+.time span{font-size:18px;color:#9DB3D1;font-weight:500}
+.mic{width:84px;height:84px;border-radius:42px;border:6px solid #F4F6F9;background:var(--acc);display:flex;align-items:center;justify-content:center}
+.mic i{display:block;width:24px;height:24px;border-radius:12px;background:#F4F6F9}
 .mic.on i{border-radius:5px}
 .mic.on{animation:pulse 1.4s ease-in-out infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(232,116,59,.25)}}
-.live{font-size:14px;color:#C9D6CE;text-align:center;margin:0}
-.guide{width:100%;background:#21423A;border-radius:16px;padding:16px 18px;text-align:center}
-.guide small{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;color:#E8743B;margin-bottom:6px}
-.guide b{display:block;font-family:'Space Grotesk',Arial,sans-serif;font-size:21px;line-height:1.2;color:#F7F4EC}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(213,43,50,.25)}}
+.live{font-size:14px;color:#C9D7EA;text-align:center;margin:0}
+.guide{width:100%;background:#16508F;border-radius:16px;padding:16px 18px;text-align:center}
+.guide small{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;color:#D52B32;margin-bottom:6px}
+.guide b{display:block;font-family:'Space Grotesk',Arial,sans-serif;font-size:21px;line-height:1.2;color:#F4F6F9}
 .guide b.in{animation:gin .5s ease-out}
 @keyframes gin{from{opacity:0;transform:translateY(8px)}}
-.dots{display:flex;gap:5px;justify-content:center;margin-top:10px}.dots i{width:6px;height:6px;border-radius:3px;background:#3E5E54}.dots i.on{background:#E8743B}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:10px}.dots i{width:6px;height:6px;border-radius:3px;background:#2E5D93}.dots i.on{background:#D52B32}
 audio{width:100%}
 .msg{font-size:14px;color:var(--accink);text-align:center;min-height:20px;margin:0}
 .card{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .num{width:36px;height:36px;flex:none;border-radius:18px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accink)}
-.num.hot{background:var(--acc);color:#1A1410}
+.num.hot{background:var(--acc);color:#FFFFFF}
 </style>
 </head>
 <body>
-<header class="top"><div class="brand"><i></i>NotMedia × Agrosuper</div><a href="dashboard.html">Dashboard del equipo</a></header>
+<header class="top"><div class="brand"><i></i>Agrosuper <small>Comunidad de creadores · con NotMedia</small></div><a href="dashboard.html">Dashboard del equipo</a></header>
 <main class="wrap"><div class="phone"><div class="screen" id="scr"></div></div></main>
 <script>
 {
@@ -92,9 +92,9 @@ function start(){
  document.getElementById('nuevo').onclick=()=>{id=newId();r=blank();blob=null;secs=0;transcript='';keep();step=0;msg='';render()};
 }
 function end(){
- scr.innerHTML=`<div class="hero" style="background:var(--acc)"><p class="eyebrow" style="color:#1A1410">7 DE 7 RESPONDIDAS</p><h1 style="font-size:32px;color:#1A1410">¡Listo${r.nombre?', '+esc(r.nombre.split(' ')[0]):''}! Ya eres parte de la comunidad</h1></div>
+ scr.innerHTML=`<div class="hero" style="background:var(--acc)"><p class="eyebrow" style="color:#FFFFFF">7 DE 7 RESPONDIDAS</p><h1 style="font-size:32px;color:#FFFFFF">¡Listo${r.nombre?', '+esc(r.nombre.split(' ')[0]):''}! Ya eres parte de la comunidad</h1></div>
  <div class="pad" style="display:flex;flex-direction:column;gap:12px"><div class="card"><div><b>Tu kit Agrosuper va en camino</b><div class="note">Te avisaremos cuando salga.</div></div></div>
- <div style="background:var(--forest);color:#F7F4EC;border-radius:18px;padding:18px"><p class="eyebrow">LO QUE VIENE</p><p style="margin:6px 0 0">Te avisaremos cuando haya una campaña para ti. Aceptas, compras el producto cerca de tu casa, creas y subes tu publicación.</p></div></div>
+ <div style="background:var(--forest);color:#F4F6F9;border-radius:18px;padding:18px"><p class="eyebrow">LO QUE VIENE</p><p style="margin:6px 0 0">Te avisaremos cuando haya una campaña para ti. Aceptas, compras el producto cerca de tu casa, creas y subes tu publicación.</p></div></div>
  <div class="grow"></div><div class="foot"><button class="btn" id="home">Volver al inicio</button></div>`;
  document.getElementById('home').onclick=()=>{step=-1;start()};
 }

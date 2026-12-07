@@ -1,4 +1,4 @@
-:root{--bg:#F7F4EC;--card:#FFFDF8;--ink:#17322A;--body:#47544D;--muted:#5F6A64;--line:#E3DDD0;--soft:#F3E3D3;--acc:#E8743B;--accink:#A9491B;--forest:#17322A}
+:root{--bg:#F4F6F9;--card:#FFFFFF;--ink:#0F2440;--body:#3E4C5E;--muted:#5B6878;--line:#DDE3EC;--soft:#FBE5E6;--acc:#D52B32;--accink:#B4232A;--forest:#0B3B6E;--sp:#F2A900;--sc:#C8102E;--lc:#7A3E1D;--so:#00843D}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
@@ -6,16 +6,21 @@ button,input,textarea{font:inherit;font-size:16px}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.top{background:var(--forest);color:#F7F4EC;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.top{background:var(--forest);color:#F4F6F9;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
 .brand{display:flex;gap:10px;align-items:center;font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:18px}
 .brand i{width:28px;height:28px;border-radius:8px;background:var(--acc);display:block}
-.top a{color:#C9D6CE;font-weight:600;font-size:15px;text-decoration:none;min-height:44px;display:flex;align-items:center}
+.top a{color:#C9D7EA;font-weight:600;font-size:15px;text-decoration:none;min-height:44px;display:flex;align-items:center}
 .note{font-size:13px;color:var(--muted)}
 .eyebrow{font-size:13px;font-weight:600;letter-spacing:.1em;color:var(--acc);margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font-size:13px;background:var(--soft);color:var(--ink);border-radius:999px;padding:6px 12px}
-.btn{width:100%;min-height:52px;border:0;border-radius:999px;background:var(--forest);color:#F7F4EC;font-weight:600;font-size:17px}
+.btn{width:100%;min-height:52px;border:0;border-radius:999px;background:var(--forest);color:#F4F6F9;font-weight:600;font-size:17px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .link{background:none;border:0;color:var(--accink);font-weight:500;min-height:44px}
 label{display:block;font-size:14px;font-weight:600;color:var(--body);margin:14px 0 6px}
 input,textarea{width:100%;padding:13px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+/* Sobre fondos azules, los acentos van en rojo claro para mantener contraste */
+.hero .eyebrow,.detail .eyebrow,.guide small,.top .eyebrow,.rec .eyebrow{color:#FFB3B6!important}
+.brand i{background:var(--acc);border-radius:50%}
+.brand small{font-family:Inter,Arial,sans-serif;font-weight:500;font-size:13px;color:#C9D7EA;margin-left:4px}
+.bdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
