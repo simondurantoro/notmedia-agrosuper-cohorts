@@ -62,7 +62,7 @@ new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:no
 {
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-const NAMES=['Cuenta y dirección','Audio','Con quién vive','Dónde compra','Marcas','Cocinar para otros','Qué quiere crear'];
+const NAMES=['Cuenta y dirección','Audio','Con quién vive','Dónde compra','Marcas','Temas en redes','Qué quiere crear'];
 const BRANDS=['Super Pollo','Super Cerdo','La Crianza','Sopraval'];
 let key='';try{key=sessionStorage.getItem('dk')||''}catch(e){}
 let items=[],sel=null,busy={},audioUrl={};
@@ -95,9 +95,9 @@ async function det(){
  ${d.audio||d.audio_texto?`<audio controls id="au" style="width:100%"></audio>`:''}
  ${d.audio&&!d.audio_texto?`<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><p style="margin:0">${d.transcripcion==='error'?'La transcripción falló. Revisa el crédito de OpenAI y reintenta.':'Audio sin transcribir.'}</p><button class="sm" id="tr" ${busy['t'+x.id]?'disabled':''}>${busy['t'+x.id]?'Transcribiendo…':'Transcribir ahora'}</button></div>`:''}
  <p class="eyebrow">LO QUE CONTÓ</p><blockquote>${esc(d.audio_texto||(d.audio?'Escucha el audio arriba.':'Todavía no envía el audio.'))}</blockquote>
- <div class="chips">${['vive','compras','marcas','otros','crear'].flatMap(k=>d[k]||[]).map(o=>`<span class="chip">${esc(o)}</span>`).join('')}</div>
+ <div class="chips">${['vive','compras','marcas','temas','otros','crear'].flatMap(k=>d[k]||[]).map(o=>`<span class="chip">${esc(o)}</span>`).join('')}</div>
  ${a?`<p class="eyebrow">LO QUE EXTRAE LA IA</p><p>${esc(a.resumen)}</p>
- <div class="chips">${(a.etiquetas||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}${(a.marcas_espontaneas||[]).map(t=>`<span class="chip hot">Menciona ${esc(t)} sin que se lo pregunten</span>`).join('')}</div>
+ <div class="chips">${[...(a.etiquetas||[]),...(a.estilo_de_vida||[]),...(a.temas_contenido||[]).map(t=>'Habla de '+t)].map(t=>`<span class="chip">${esc(t)}</span>`).join('')}${(a.marcas_espontaneas||[]).map(t=>`<span class="chip hot">Menciona ${esc(t)} sin que se lo pregunten</span>`).join('')}</div>
  <div class="ck">${(a.cohorts||[]).slice(0,3).map((c,i)=>`<div><small>${i?'Cohort alternativo':'Cohort principal'}</small><b>${esc(c.nombre)} · ${esc(c.puntaje)}</b><small>${esc(c.razon)}</small></div>`).join('')}
  <div><small>Afinidad con marcas Agrosuper</small><b>${BRANDS.map(b=>esc(b)+' '+esc(a.afinidad?.[b]??'–')).join(' · ')}</b></div>
  <div><small>Calidad del relato</small><b>${esc(a.calidad_relato)} de 100</b><small>${esc(a.siguiente_paso)}</small></div></div>`

@@ -55,16 +55,16 @@ audio{width:100%}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Q=[
  {k:'datos',t:'Tu cuenta y tu dirección',h:'Con tu dirección sabemos qué productos tienes cerca. Revisamos las estadísticas públicas de tu cuenta.'},
- {k:'audio',t:'¿Cómo se vive la comida en tu casa?',h:'Cuéntanos con tu voz un día normal y un día especial: qué se cocina, quiénes comen juntos y dónde compran.'},
+ {k:'audio',t:'Cuéntanos de ti y de cómo se come en tu casa',h:'Habla con naturalidad. Mientras grabas te iremos mostrando preguntas para guiarte.'},
  {k:'vive',t:'¿Con quién vives?',o:['Solo o sola','En pareja','Con hijos menores de 12','Con hijos adolescentes','Con mis padres','Con amigos']},
  {k:'compras',t:'¿Dónde haces las compras de la semana?',o:['Líder','Jumbo','Santa Isabel','Unimarc','Tottus','Feria o carnicería','Almacén de barrio','Otro lugar']},
  {k:'marcas',t:'¿Qué marcas de pollo, cerdo o cecinas compras?',o:['Super Pollo','Super Cerdo','La Crianza','Sopraval','Ariztía','PF','San Jorge','No me fijo en la marca']},
- {k:'otros',t:'¿Cuándo cocinas para otros?',o:['Asados','Cumpleaños','Almuerzo del domingo','Picoteo con amigos','Once','Casi nunca']},
+ {k:'temas',t:'¿De qué hablas en tus redes?',o:['Cocina y recetas','Familia, hijos y crianza','Deporte y vida sana','Humor y entretención','Moda y belleza','Viajes y panoramas','Hogar y decoración','Tecnología y gaming','Música y cultura','Mascotas']},
  {k:'crear',t:'¿Qué te gustaría crear con nosotros?',o:['Recetas paso a paso','Rutinas del día a día','Desafíos y tendencias','Reseñas de productos','Contenido en familia']}];
-const MIN=3,MAX=120,STEP=15,scr=document.getElementById('scr');
-const GUIDE=['¿Con quién comes durante la semana?','Cuéntanos cómo es tu almuerzo','¿Y la comida de la noche? ¿Qué se come?','¿Quién cocina en tu casa?','¿Comen juntos o cada uno a su hora?','¿Qué se cocina cuando hay algo especial?','¿Dónde compran y qué traen siempre?','¿Hay alguna marca que nunca falte en tu casa?'];
+const MIN=3,MAX=120,STEP=12,scr=document.getElementById('scr');
+const GUIDE=['Cuéntanos quién eres: ¿qué haces en el día?','¿Qué te gusta hacer el fin de semana?','¿Por dónde te mueves? Tu barrio, tus lugares','¿De qué te gusta hablar en tus redes?','¿Con quién comes durante la semana?','Cuéntanos cómo es tu almuerzo','¿Y la comida de la noche?','¿Quién cocina en tu casa?','¿Qué se cocina cuando hay algo especial?','¿Dónde compran y qué marca nunca falta?'];
 const gi=()=>Math.floor(secs/STEP)%GUIDE.length;
-const blank=()=>({nombre:'',cuenta:'',direccion:'',comuna:'',vive:[],compras:[],marcas:[],otros:[],crear:[],paso:0,completo:false,audio_ok:false});
+const blank=()=>({nombre:'',cuenta:'',direccion:'',comuna:'',vive:[],compras:[],marcas:[],temas:[],crear:[],paso:0,completo:false,audio_ok:false});
 const newId=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10)).toLowerCase();
 let id,r;
 try{id=localStorage.getItem('cid');r=JSON.parse(localStorage.getItem('cdata')||'null')}catch(e){}

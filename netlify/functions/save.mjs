@@ -1,7 +1,7 @@
 import { store, json, validId } from "../lib/shared.mjs";
 
 // Guarda el avance de la encuesta (sin audio). Se llama cada vez que el creador avanza.
-const FIELDS = ["nombre", "cuenta", "direccion", "comuna", "vive", "compras", "marcas", "otros", "crear", "paso", "completo"];
+const FIELDS = ["nombre", "cuenta", "direccion", "comuna", "vive", "compras", "marcas", "temas", "otros", "crear", "paso", "completo"];
 
 export default async (req) => {
   if (req.method !== "POST") return json({ error: "method" }, 405);
